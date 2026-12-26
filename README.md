@@ -115,6 +115,8 @@ Menu OSD:
   A=UP C=F2 (A = kierunek w górę, C = Fire 2), A=F3 C=F2 (A = Fire 3, C = Fire 2),
   C=UP A=F2 (C = kierunek w górę, A = Fire 2); zapis `PADMODE=STD/UP/FIRE3/CUP`;
   joystick z drugim przyciskiem na pinie 9 daje Fire 2 w trybach A=UP i A=F3, a w trybie C=UP – kierunek w górę;
+- DISABLE UP: ON = w trybach A=UP i C=UP krzyżak pada nie daje kierunku w górę, tylko przycisk (domyślnie OFF;
+  zapis `DISABLEUP=ON/OFF`, bit 5 CFG2);
 - SD CARD: 1 / 2 – karta, z której czytane są wszystkie listy plików (dyskietki/XEX, kartridże,
   kasety, OS/BASIC) (karta 1 = CS0 = gniazdo zewnętrzne, karta 2 = CS1 = karta wewnętrzna KS3;
   gdy wybranej karty nie ma, używana jest druga). Każda karta pamięta swoje katalogi list.
@@ -129,7 +131,7 @@ Menu OSD:
 - EXIT TO NEXT.
 
 Zmiana ustawień powoduje zimny start po zamknięciu menu. Przy wybranym BASIC-u Atari startuje
-z BASIC-iem (w przeciwnym razie z wciśniętym OPTION). Menu ma 20 pozycji i przewija się.
+z BASIC-iem (w przeciwnym razie z wciśniętym OPTION). Menu ma 21 pozycji i przewija się.
 
 Ustawienia (maszyna, pamięć, pliki OS/BASIC, VBXE, POKEY, prędkość CPU, scanlines, wyjście VGA, joysticki,
 tryb pada, prędkość taśmy) są zapisywane po zamknięciu menu do `SD:/ATARI/SETUP.CFG` i wczytywane przy
@@ -187,6 +189,7 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
   - `tb_tmds`, `tb_hdmi`, `tb_hdmi_resampler`: kodowanie TMDS, cały strumień HDMI z dźwiękiem dekodowany
     z pinów według HDMI 1.3a, pasmo i tłumienie resamplera 48 kHz (kilka minut);
   - `tb_sram_tdm_stress`, `tb_sd_card`, `tb_unisim_stub`: kontroler SRAM pod obciążeniem i modele do symulacji;
+  - `tb_padmode`: przyciski pada we wszystkich trybach PAD MODE i DISABLE UP;
   - `tb_audio_mute`: wyciszanie dźwięku na czas otwartego menu;
   - `tb_osd_boot`: procesor OSD z prawdziwym firmware, SRAM i kartą SD, bez Atari i obrazu: start, menu, lista plików,
     wczytanie ATR (ok. 10 minut; obraz karty: `python sim/mk_sd_image.py build/sim/fat32.img`);

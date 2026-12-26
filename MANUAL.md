@@ -128,6 +128,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | SCANLINES | Efekt linii jak na telewizorze kineskopowym |
 | SWAP JOYS | Zamiana portów joysticków 1 ↔ 2 |
 | PAD MODE | Przyciski pada Mega Drive (patrz punkt 7) |
+| DISABLE UP | ON: krzyżak pada nie daje kierunku w górę, gdy w górę jest na A lub C (patrz punkt 7) |
 | SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
 | VIDEO OUT | Złącze VGA: VGA 31KHZ (monitor) albo RGB 15KHZ (telewizor przez SCART) |
 | EXIT TO NEXT | Powrót do ZX Spectrum Next (ENTER dwa razy) |
@@ -147,12 +148,16 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | A=F3 C=F2 | Fire 3 | Fire 2 |
 | C=UP A=F2 | Fire 2 | w górę |
 
+  - **DISABLE UP** (domyślnie OFF): w trybach A=UP i C=UP kierunek w górę działa na krzyżaku i na przycisku.
+    Po włączeniu (ON) działa tylko na przycisku, więc nie skoczysz przypadkiem krzyżakiem. W menu krzyżak działa zawsze.
+    Nie dotyczy zwykłych joysticków ani pozostałych trybów.
+
 ## 8. Ustawienia
 
 - Ustawienia zapisują się same do `SD:/ATARI/SETUP.CFG` po zamknięciu menu i wracają przy kolejnym starcie.
 - Po zmianie ustawień maszyny (np. pamięci, OS, BASIC-a) Atari robi zimny start, gdy zamkniesz menu.
 - Zapisywane są wszystkie opcje menu: maszyna, pamięć, OS, plik i włączenie BASIC-a, VBXE, POKEY, prędkość CPU,
-  scanlines, wyjście wideo, joysticki, tryb pada, prędkość taśmy, karta SD i ostatnie katalogi.
+  scanlines, wyjście wideo, joysticki, tryb pada, DISABLE UP, prędkość taśmy, karta SD i ostatnie katalogi.
 - `SETUP.CFG` to zwykły plik tekstowy, który można edytować na PC. Po edycji rdzeń przy następnej zmianie
   zapisuje go od nowa w swoim formacie (komentarze znikają).
 
@@ -294,6 +299,7 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | SCANLINES | CRT-style scanline effect |
 | SWAP JOYS | Swap joystick ports 1 ↔ 2 |
 | PAD MODE | Mega Drive pad buttons (see section 7) |
+| DISABLE UP | ON: the direction pad gives no up while A or C is up (see section 7) |
 | SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
 | VIDEO OUT | VGA connector: VGA 31KHZ (monitor) or RGB 15KHZ (TV via SCART) |
 | EXIT TO NEXT | Back to the ZX Spectrum Next (press ENTER twice) |
@@ -313,12 +319,16 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | A=F3 C=F2 | Fire 3 | Fire 2 |
 | C=UP A=F2 | Fire 2 | up |
 
+  - **DISABLE UP** (default OFF): in the A=UP and C=UP modes, up works on both the direction pad and the button.
+    When ON, only the button gives up, so you cannot jump by accident with the direction pad. The menu always uses the
+    direction pad normally. Ordinary joysticks and the other modes are not affected.
+
 ## 8. Settings
 
 - Settings are saved automatically to `SD:/ATARI/SETUP.CFG` when the menu closes, and restored at the next start.
 - After changing machine settings (e.g. memory, OS, BASIC) the Atari does a cold start when you close the menu.
 - All menu options are saved: machine, memory, OS, BASIC file and on/off, VBXE, POKEY, CPU speed,
-  scanlines, video output, joysticks, pad mode, tape speed, SD card and the last directories.
+  scanlines, video output, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
 - `SETUP.CFG` is a plain text file that can be edited on a PC. After editing, the core rewrites it in its
   own format at the next change (comments are lost).
 

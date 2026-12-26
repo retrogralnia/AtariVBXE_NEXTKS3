@@ -80,5 +80,27 @@ r = cur_row(m)
 m.press('left', 1, 3)
 check('VGA 31KHZ' in row() and m.cfg[0x17] & 0x10 == 0, 'LEFT: back to VGA')
 
+# ---- DISABLE UP (CFG2 bit 5), DISABLEUP= in SETUP.CFG ----
+def item(name):
+    for _ in range(60):
+        if cur_row(m) > 0 and name in m.text().split('\n')[cur_row(m)].upper(): break
+        m.press('down', 1, 1)
+    return cur_row(m)
+check(m.cfg[0x17] & 0x20 == 0 and b'DISABLEUP=OFF\r\n' in cfgtext(), 'default: DISABLE UP OFF')
+r = item('DISABLE UP')
+check('OFF' in row(), 'menu: DISABLE UP OFF')
+m.press('right', 1, 3)
+check(' ON' in row() and m.cfg[0x17] & 0x3C == 0x2C, 'RIGHT: ON, CFG2 bit 5 at once (other bits kept)')
+n0 = len(m.ctrl_log)
+m.press('start', 3, 10)
+check(not any(v & 2 for _, v in m.ctrl_log[n0:]), 'no cold start')
+check(b'DISABLEUP=ON\r\n' in cfgtext() and b'PADMODE=CUP\r\n' in cfgtext(), 'SETUP.CFG: DISABLEUP=ON')
+m = boot()
+check(m.cfg[0x17] & 0x3C == 0x2C, 'restart: DISABLE UP ON from SETUP.CFG')
+m.press('start', 3, 10)
+r = item('DISABLE UP')
+m.press('left', 1, 3)
+check('OFF' in row() and m.cfg[0x17] & 0x20 == 0, 'LEFT: OFF again')
+
 print('TEST_A8_PAD:', 'PASS' if fails == 0 else f'FAIL ({fails})')
 sys.exit(1 if fails else 0)

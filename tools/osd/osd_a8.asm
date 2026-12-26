@@ -50,7 +50,7 @@ TNAME   = $0448         ; 8 bytes name of the cassette
 SBUF    = $0500         ; SIO data frame (up to 257 bytes)
 TAB     = $2200
 MAXF    = 240
-NITEMS  = 20
+NITEMS  = 21
 CFGBUF  = $0800         ; 512 bytes: first sector of SETUP.CFG
 ROMN    = $0A00         ; 3 x 16 bytes: 8.3 name of the ROM file per slot (0 OS XL, 1 OS 800, 2 BASIC), 0 = built-in
 KEYB    = $0A30         ; 16 bytes key of a SETUP.CFG line
@@ -1051,7 +1051,7 @@ menu_do:LDA sel
         STA jvec+1
         JMP (jvec)
 mdo:    .word md_cold, md_file, md_file, md_file, md_file, md_file, md_cas, md_mach, md_os
-        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_sd, md_vout
+        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout
         .word md_next
 
 ; D1-D4, cartridge: ENTER -> file list (C=1 from browse: XEX / cartridge started, close)
@@ -1176,8 +1176,11 @@ md_joy: LDA ctrl_sh
         EOR #$04
         JMP md_ctl
 ; VIDEO OUT: VGA connector 31 kHz (VGA) or 15 kHz RGB with composite sync (CFG2 bit 4)
-md_vout:LDA cfg2_sh
-        EOR #$10
+md_vout:LDA #$10
+        BNE md_c2
+; DISABLE UP: with A or C as up the direction pad gives no up (CFG2 bit 5)
+md_noup:LDA #$20
+md_c2:  EOR cfg2_sh
         STA cfg2_sh
         STA CFG2
         JMP md_sv
@@ -1354,7 +1357,7 @@ value:  LDA #12
         STA jvec+1
         JMP (jvec)
 vtab:   .word vl_cold, vl_drv, vl_drv, vl_drv, vl_drv, vl_cart, vl_cas, vl_mach, vl_os
-        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_sd, vl_vout
+        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout
         .word vl_next
 
 vl_cold:LDA #<s_fdd             ; hint: a new floppy boots after the cold start
@@ -1510,6 +1513,10 @@ vl_pad: LDA cfg2_sh
         LDX #<s_pad
         LDY #>s_pad
         JMP vtabl
+
+vl_noup:LDA cfg2_sh
+        AND #$20
+        JMP vonoff
 
 vl_vout:LDA cfg2_sh
         LSR A
@@ -5863,6 +5870,8 @@ keytab: .asc "MACHINE"
         .byte 0
         .asc "PADMODE"
         .byte 0
+        .asc "DISABLEUP"
+        .byte 0
         .asc "SDCARD"
         .byte 0
         .asc "DIRDISK"
@@ -5882,9 +5891,9 @@ keytab: .asc "MACHINE"
         .asc "DIRROM2"
         .byte 0, $FF
 keyset: .word k_mach, k_ram, k_os, k_os8, k_basr, k_basic, k_vbxe, k_pokey, k_speed, k_scan, k_vout
-        .word k_joy, k_tape, k_pad, k_sdc, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
+        .word k_joy, k_tape, k_pad, k_noup, k_sdc, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
 keyput: .word w_mach, w_ram, w_os, w_os8, w_basr, w_basic, w_vbxe, w_pokey, w_speed, w_scan, w_vout
-        .word w_joy, w_tape, w_pad, w_sdc, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
+        .word w_joy, w_tape, w_pad, w_noup, w_sdc, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
 
 k_mach: LDA cfg0_sh
         AND #$F7
@@ -6132,6 +6141,14 @@ k_pad:  LDA VALB                ; STD / UP / FIRE3 / CUP
         STA cfg2_sh
         RTS
 padch:  .asc "SUFC"
+; DISABLEUP=ON / OFF (CFG2 bit 5)
+k_noup: JSR valon
+        LDA cfg2_sh
+        AND #$DF
+        BCC @s
+        ORA #$20
+@s:     STA cfg2_sh
+        RTS
 ; VIDEO=VGA / RGB (CFG2 bit 4)
 k_vout: LDA cfg2_sh
         AND #$EF
@@ -6403,6 +6420,9 @@ w_pad:  LDA cfg2_sh
         PLA
         JMP ctxt
 padtx:  .word c_std, c_up, c_f3, c_cup
+w_noup: LDA cfg2_sh
+        AND #$20
+        JMP w_on
 w_vout: LDA cfg2_sh
         AND #$10
         BEQ @v
@@ -7057,7 +7077,7 @@ ent_bi: .asc "<BUILT-I"
         .fill 20,0
 
 labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas, l_mach, l_os, l_basic, l_ram
-        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_sd, l_vout, l_next
+        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_next
 l_mach: .scr "MACHINE"
         .byte $FF
 l_os:   .scr "OS"
@@ -7091,6 +7111,8 @@ l_vout: .scr "VIDEO OUT"
 l_swap: .scr "SWAP JOYS"
         .byte $FF
 l_pad:  .scr "PAD MODE"
+        .byte $FF
+l_noup: .scr "DISABLE UP"
         .byte $FF
 l_sd:   .scr "SD CARD"
         .byte $FF

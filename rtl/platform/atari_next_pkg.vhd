@@ -18,4 +18,43 @@ package atari_next_pkg is
   -- Colour: R 23:16, G 15:8, B 7:0.
   subtype t_rgb24 is std_logic_vector(23 downto 0);
 
+  -- One player as the Atari sees it.
+  type t_player is record
+    joy   : t_joy;
+    fire2 : std_logic;
+    fire3 : std_logic;
+  end record;
+
+  -- Pad buttons to joystick; ext: 0 A, 1 C, 2 START, 3 Mega Drive pad found.
+  function map_pad(joy : t_joy; ext : std_logic_vector(3 downto 0);
+                   mode : std_logic_vector(1 downto 0); no_up : std_logic) return t_player;
+
 end package atari_next_pkg;
+
+package body atari_next_pkg is
+
+  -- Applies the pad mode of CFG2(3:2) and DISABLE UP (CFG2(5)) to one connector. B is always the fire button.
+  function map_pad(joy : t_joy; ext : std_logic_vector(3 downto 0);
+                   mode : std_logic_vector(1 downto 0); no_up : std_logic) return t_player is
+    variable p : t_player := (joy => joy, fire2 => '0', fire3 => '0');
+    -- up of the direction pad: can be switched off when a button of a pad is the up direction
+    constant up : std_logic := joy(0) and not (no_up and ext(3));
+    alias a : std_logic is ext(0);
+    alias c : std_logic is ext(1);
+  begin
+    case mode is
+      when "01" =>                                    -- A = up, C = fire 2
+        p.joy(0) := up or a;
+        p.fire2  := c;
+      when "10" =>                                    -- A = fire 3, C = fire 2
+        p.fire3  := a;
+        p.fire2  := c;
+      when "11" =>                                    -- C = up, A = fire 2
+        p.joy(0) := up or c;
+        p.fire2  := a;
+      when others => null;
+    end case;
+    return p;
+  end function;
+
+end package body atari_next_pkg;

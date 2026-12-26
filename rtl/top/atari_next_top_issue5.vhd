@@ -182,37 +182,11 @@ architecture rtl of atari_next_top_issue5 is
   signal zx_keys   : t_zx_keys;
   signal joy_l, joy_r : t_joy;                        -- as connected
   signal ext_l, ext_r : std_logic_vector(3 downto 0); -- 0 A, 1 C, 2 START, 3 pad
-  type t_player is record
-    joy   : t_joy;
-    fire2 : std_logic;
-    fire3 : std_logic;
-  end record;
   signal player1, player2 : t_player;                 -- as the Atari sees them
   signal fire2, fire3 : std_logic_vector(1 downto 0); -- bit 0 = port 1
   signal pad_start : std_logic;
   signal ps2_nav   : std_logic_vector(15 downto 0);
 
-  -- Applies the pad mode of CFG2(3:2) to one connector. B is always the fire button.
-  function map_pad(joy : t_joy; ext : std_logic_vector(3 downto 0);
-                   mode : std_logic_vector(1 downto 0)) return t_player is
-    variable p : t_player := (joy => joy, fire2 => '0', fire3 => '0');
-    alias a : std_logic is ext(0);
-    alias c : std_logic is ext(1);
-  begin
-    case mode is
-      when "01" =>                                    -- A = up, C = fire 2
-        p.joy(0) := joy(0) or a;
-        p.fire2  := c;
-      when "10" =>                                    -- A = fire 3, C = fire 2
-        p.fire3  := a;
-        p.fire2  := c;
-      when "11" =>                                    -- C = up, A = fire 2
-        p.joy(0) := joy(0) or c;
-        p.fire2  := a;
-      when others => null;
-    end case;
-    return p;
-  end function;
 
   -- OSD controller
   signal osd_on, atari_rst, joy_swap, to_next, scanlines, pause, warm_rst : std_logic;
@@ -340,10 +314,10 @@ begin
       ext_r_o  => ext_r
     );
 
-  player1 <= map_pad(joy_l, ext_l, cfg2(3 downto 2)) when joy_swap = '0' else
-             map_pad(joy_r, ext_r, cfg2(3 downto 2));
-  player2 <= map_pad(joy_r, ext_r, cfg2(3 downto 2)) when joy_swap = '0' else
-             map_pad(joy_l, ext_l, cfg2(3 downto 2));
+  player1 <= map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5)) when joy_swap = '0' else
+             map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5));
+  player2 <= map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5)) when joy_swap = '0' else
+             map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5));
   fire2     <= player2.fire2 & player1.fire2;
   fire3     <= player2.fire3 & player1.fire3;
   pad_start <= ext_l(2) or ext_r(2);
