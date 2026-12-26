@@ -26,6 +26,7 @@
 --   28/29 W   boot ROM address           2B R      boot ROM byte, address + 1
 --   2C/2D W   palette index/colour       2E W      write palette, bits 2:0 = B G R
 --   30-33 W   tape word, 33 sends it     34        W bit 0 tape reset; R 0 empty, 1 full, 2 motor
+--   35 W      drive sound: bits 6:0 head steps 0..40, bit 7 back to track 0
 --   40-5F RW  sio_handler                60 R      high byte of the last sio_handler read
 
 library ieee;
@@ -95,7 +96,10 @@ entity osd_a8 is
     tape_reset_o : out std_logic;
     tape_empty_i : in  std_logic;
     tape_full_i  : in  std_logic;
-    tape_motor_i : in  std_logic
+    tape_motor_i : in  std_logic;
+    -- drive_sound
+    drive_wr_o    : out std_logic := '0';
+    drive_steps_o : out std_logic_vector(7 downto 0) := (others => '0')
   );
 end entity osd_a8;
 
@@ -389,6 +393,7 @@ begin
       spi_start <= '0';
       crc_clr   <= '0';
       tape_wr   <= '0';
+      drive_wr_o <= '0';
       uart_wr   <= '0';
       uart_en   <= '0';
 
@@ -464,6 +469,8 @@ begin
           when 16#33# => tape_word(31 downto 24) <= cpu_do;
                          tape_wr <= '1';
           when 16#34# => tape_rst <= cpu_do(0);
+          when 16#35# => drive_steps_o <= cpu_do;
+                         drive_wr_o <= '1';
           when others => null;
         end case;
       end if;

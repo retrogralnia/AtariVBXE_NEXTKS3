@@ -258,6 +258,7 @@ class A8OSD:
         self.nav = self.buttons = self.joy_left = self.joy_right = 0        # inputs
         self.membrane = bytearray(8)
         self.ctrl = 0x02
+        self.drive_log = []                      # drive sound: (cycle, head steps)
         self.ctrl_log = []
         self.cfg = {0x11: 0x01, 0x13: 0x11, 0x14: 0x01, 0x15: 0x00, 0x16: 0x00, 0x17: 0x00}
         self.palette = {}
@@ -361,6 +362,8 @@ class A8OSD:
             self.tape.push(int.from_bytes(self._tape_word, 'little') | value << 24)
         elif r == 0x34:
             self.tape.reset(bool(value & 1))
+        elif r == 0x35:
+            self.drive_log.append((self.cyc, value))
         elif r == 0x10:
             self.ctrl = value
             self.ctrl_log.append((self.cyc, value))

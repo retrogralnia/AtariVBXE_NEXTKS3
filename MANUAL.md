@@ -131,6 +131,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | DISABLE UP | ON: krzyżak pada nie daje kierunku w górę, gdy w górę jest na A lub C (patrz punkt 7) |
 | SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
 | VIDEO OUT | Złącze VGA: VGA 31KHZ (monitor) albo RGB 15KHZ (telewizor przez SCART) |
+| DISK SOUND | Dźwięk pracującej stacji dysków (praca głowicy): OFF (domyślnie), LOW – cichy, HIGH – głośny. Nie spowalnia wczytywania |
 | EXIT TO NEXT | Powrót do ZX Spectrum Next (ENTER dwa razy) |
 
 ## 7. Joysticki i pady Mega Drive
@@ -157,7 +158,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 - Ustawienia zapisują się same do `SD:/ATARI/SETUP.CFG` po zamknięciu menu i wracają przy kolejnym starcie.
 - Po zmianie ustawień maszyny (np. pamięci, OS, BASIC-a) Atari robi zimny start, gdy zamkniesz menu.
 - Zapisywane są wszystkie opcje menu: maszyna, pamięć, OS, plik i włączenie BASIC-a, VBXE, POKEY, prędkość CPU,
-  scanlines, wyjście wideo, joysticki, tryb pada, DISABLE UP, prędkość taśmy, karta SD i ostatnie katalogi.
+  scanlines, wyjście wideo, dźwięk stacji, joysticki, tryb pada, DISABLE UP, prędkość taśmy, karta SD i ostatnie katalogi.
 - `SETUP.CFG` to zwykły plik tekstowy, który można edytować na PC. Po edycji rdzeń przy następnej zmianie
   zapisuje go od nowa w swoim formacie (komentarze znikają).
 
@@ -302,6 +303,7 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | DISABLE UP | ON: the direction pad gives no up while A or C is up (see section 7) |
 | SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
 | VIDEO OUT | VGA connector: VGA 31KHZ (monitor) or RGB 15KHZ (TV via SCART) |
+| DISK SOUND | Sound of a working disk drive (head movement): OFF (default), LOW, HIGH. Does not slow down loading |
 | EXIT TO NEXT | Back to the ZX Spectrum Next (press ENTER twice) |
 
 ## 7. Joysticks and Mega Drive pads
@@ -328,7 +330,7 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 - Settings are saved automatically to `SD:/ATARI/SETUP.CFG` when the menu closes, and restored at the next start.
 - After changing machine settings (e.g. memory, OS, BASIC) the Atari does a cold start when you close the menu.
 - All menu options are saved: machine, memory, OS, BASIC file and on/off, VBXE, POKEY, CPU speed,
-  scanlines, video output, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
+  scanlines, video output, drive sound, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
 - `SETUP.CFG` is a plain text file that can be edited on a PC. After editing, the core rewrites it in its
   own format at the next change (comments are lost).
 

@@ -213,6 +213,10 @@ architecture rtl of atari_next_top_issue5 is
   signal vga_rgb   : t_rgb24;
   signal vga_hs_n, vga_vs_n : std_logic;
   signal snd_l, snd_r : std_logic_vector(15 downto 0);  -- sound of the Atari
+  signal mix_l, mix_r : std_logic_vector(15 downto 0);  -- with the sound of the disk drive
+  signal drive_wr     : std_logic;
+  signal drive_steps  : std_logic_vector(7 downto 0);
+  signal drive_rst    : std_logic;
   signal aud_l, aud_r : std_logic_vector(15 downto 0);  -- the same, silent while the menu is open
   signal aud_mono  : std_logic_vector(15 downto 0) := (others => '0');
 
@@ -378,7 +382,9 @@ begin
       tape_reset_o => tape_reset,
       tape_empty_i => tape_empty,
       tape_full_i  => tape_full,
-      tape_motor_i => tape_motor
+      tape_motor_i => tape_motor,
+      drive_wr_o    => drive_wr,
+      drive_steps_o => drive_steps
     );
 
   ---------------------------------------------------------------------------------------------
@@ -504,11 +510,17 @@ begin
     );
 
   ---------------------------------------------------------------------------------------------
-  -- Mute while the OSD menu has stopped the Atari (for HDMI, line out and speaker)
+  -- Disk drive sound, then mute while the OSD menu has stopped the Atari (for HDMI, line out and speaker)
   ---------------------------------------------------------------------------------------------
+  drive_rst <= rst_sys or atari_rst;
+  drive_i : entity work.drive_sound
+    port map (clk_i => clk_sys, rst_i => drive_rst, pause_i => pause, level_i => cfg2(7 downto 6),
+              wr_i => drive_wr, steps_i => drive_steps,
+              l_i => snd_l, r_i => snd_r, l_o => mix_l, r_o => mix_r);
+
   mute_i : entity work.audio_mute
     port map (clk_i => clk_sys, rst_i => rst_sys, mute_i => pause,
-              l_i => snd_l, r_i => snd_r, l_o => aud_l, r_o => aud_r);
+              l_i => mix_l, r_i => mix_r, l_o => aud_l, r_o => aud_r);
 
   ---------------------------------------------------------------------------------------------
   -- Analogue audio

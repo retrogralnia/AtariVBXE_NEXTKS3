@@ -510,7 +510,7 @@ def test_input():
         m.run_until(lambda: not m.ctrl & 1, limit_frames=300)
         check(opened and m.ctrl & 0x21 == 0, f'{key} closes the menu')
     m.press('f12', 3, 5)
-    while var(m, 'sel') != 20: m.press('down', 1, 2)
+    while var(m, 'sel') != 21: m.press('down', 1, 2)
     m.press('ENTER', 2, 2)
     m.press('up', 2, 2)
     m.press('down', 2, 2)

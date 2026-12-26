@@ -37,6 +37,7 @@ SIORS   = $D043         ; reg 3: rx status (R: low = count)
 SIODIV  = $D044         ; reg 4: divisor (W)
 SIOHI   = $D060         ; high byte of the last result
 TAPEW   = $D030         ; cassette word, 4 bytes (31:1 duration in clk_sys cycles, 0 level), $D033 pushes
+DRVSND  = $D035         ; W drive sound: bits 6:0 head steps 0..40, bit 7 back to track 0
 TAPEC   = $D034         ; W bit0 tape FIFO reset; R bit0 FIFO empty, bit1 full, bit2 motor on
 
 ; ---- memory ----
@@ -50,7 +51,7 @@ TNAME   = $0448         ; 8 bytes name of the cassette
 SBUF    = $0500         ; SIO data frame (up to 257 bytes)
 TAB     = $2200
 MAXF    = 240
-NITEMS  = 21
+NITEMS  = 22
 CFGBUF  = $0800         ; 512 bytes: first sector of SETUP.CFG
 ROMN    = $0A00         ; 3 x 16 bytes: 8.3 name of the ROM file per slot (0 OS XL, 1 OS 800, 2 BASIC), 0 = built-in
 KEYB    = $0A30         ; 16 bytes key of a SETUP.CFG line
@@ -80,6 +81,8 @@ FDPTR   = $0BDC         ; 2 bytes pointer to that entry in BUF
 CFDLBA  = $0BDE         ; 4 bytes directory sector of SETUP.CFG (short file: size set to 512 on saving)
 CFDOFF  = $0BE2         ; 2 bytes pointer to the entry in BUF
 cfgfix  = $0BE4         ; 1: SETUP.CFG shorter than 512 bytes, the directory size is set when saving
+TRK     = $0BE5         ; 4 bytes track of the head per drive (drive sound)
+sptrk   = $0BE9         ; sectors per track
 CATPATH = $0C00         ; 4 x 64 bytes path of the list directory ("/ATARI/GAMES", "" = default)
                         ; list key catk: 0 disks, 1 cartridges, 2 cassettes, 3 ROMs (card 1),
                         ; 4..7 the same on card 2
@@ -749,13 +752,66 @@ secaddr:LDA ssec
 @bad:   SEC
         RTS
 
+; drvsnd: drive sound for sector ssec of drive sdrv: head steps from the last track.
+; Track = (ssec - 1) / 18, 26 sectors per track with 1040 sectors. About 0.1 ms; the SRAM
+; address set by secaddr stays valid
+drvsnd: LDX #18
+        LDY #2
+        LDA (sdp),Y
+        CMP #<1040
+        BNE @18
+        INY
+        LDA (sdp),Y
+        CMP #>1040
+        BNE @18
+        LDX #26
+@18:    STX sptrk
+        SEC
+        LDA ssec
+        SBC #1
+        STA tmp
+        LDA ssec+1
+        SBC #0
+        STA tmp2
+        LDA #0                  ; remainder
+        LDX #16
+@d:     ASL tmp
+        ROL tmp2
+        ROL A
+        CMP sptrk
+        BCC @n
+        SBC sptrk
+        INC tmp
+@n:     DEX
+        BNE @d
+        LDX sdrv
+        LDA tmp
+        SEC
+        SBC TRK,X
+        BCS @p
+        EOR #$FF
+        ADC #1
+@p:     CMP #41
+        BCC @s
+        LDA #40
+@s:     LDY tmp                 ; back to track 0 (from another one): bit 7
+        BNE @t
+        CMP #0
+        BEQ @t
+        ORA #$80
+@t:     STA DRVSND
+        LDA tmp
+        STA TRK,X
+        RTS
+
 ; ---- R: read sector ---------------------------------------------------------------
 c_read: JSR ack
         JSR secaddr
         BCC @ok
         LDA #'E'
         JMP sio_tx
-@ok:    JSR cmpl
+@ok:    JSR drvsnd
+        JSR cmpl
         LDA #0
         STA ssum
         LDX slen                ; $80 -> 128 bytes, $00 -> 256 bytes
@@ -875,7 +931,8 @@ c_write:JSR secaddr
         BCC @ok
         LDA #'N'
         JMP sio_tx
-@ok:    JSR ack
+@ok:    JSR drvsnd
+        JSR ack
         ; receive the data frame: slen bytes + checksum
         LDA FRAME
         CLC
@@ -937,6 +994,11 @@ c_format:
         LDA #0
         STA ssec+1
         JSR secaddr
+        JSR drvsnd              ; to track 0, then over the whole disk
+        LDA #39
+        STA DRVSND
+        LDX sdrv
+        STA TRK,X
         LDA #$02                ; clear up to 192K - 16
         STA tmp
         LDY #0
@@ -1051,7 +1113,7 @@ menu_do:LDA sel
         STA jvec+1
         JMP (jvec)
 mdo:    .word md_cold, md_file, md_file, md_file, md_file, md_file, md_cas, md_mach, md_os
-        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout
+        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout, md_dsnd
         .word md_next
 
 ; D1-D4, cartridge: ENTER -> file list (C=1 from browse: XEX / cartridge started, close)
@@ -1200,10 +1262,29 @@ md_pad: LDA cfg2_sh
         STA tmp2
         LDA cfg2_sh
         AND #$F3
-        ORA tmp2
+md_c2s: ORA tmp2
         STA cfg2_sh
         STA CFG2
         JMP md_sv
+
+; DISK SOUND: 0 off, 1 low, 2 high (CFG2 bits 7:6)
+md_dsnd:JSR dsnd
+        LDX #3
+        JSR stepv
+        LSR A
+        ROR A
+        ROR A
+        STA tmp2
+        LDA cfg2_sh
+        AND #$3F
+        JMP md_c2s
+; dsnd: drive sound setting -> A
+dsnd:   LDA cfg2_sh
+        ASL A
+        ROL A
+        ROL A
+        AND #$03
+        RTS
 
 ; SD CARD: card for the disk, cartridge and tape lists (SETUP.CFG and ROM files stay on
 ; the card found at power-up); each card keeps its own remembered directories
@@ -1357,7 +1438,7 @@ value:  LDA #12
         STA jvec+1
         JMP (jvec)
 vtab:   .word vl_cold, vl_drv, vl_drv, vl_drv, vl_drv, vl_cart, vl_cas, vl_mach, vl_os
-        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout
+        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout, vl_dsnd
         .word vl_next
 
 vl_cold:LDA #<s_fdd             ; hint: a new floppy boots after the cold start
@@ -1517,6 +1598,11 @@ vl_pad: LDA cfg2_sh
 vl_noup:LDA cfg2_sh
         AND #$20
         JMP vonoff
+
+vl_dsnd:JSR dsnd
+        LDX #<s_dsnd
+        LDY #>s_dsnd
+        JMP vtabl
 
 vl_vout:LDA cfg2_sh
         LSR A
@@ -4552,7 +4638,10 @@ dclr:   LDX #0
 
 ; dspan: slots used by the new image of drive ftype -> DRV+12; the drives behind it
 ; whose slots it uses are ejected
-dspan:  LDX #2
+dspan:  LDX ftype               ; drive sound: head of this drive on track 0
+        LDA #0
+        STA TRK,X
+        LDX #2
 @cp:    LDA SPAN,X
         STA t32,X
         DEX
@@ -5874,6 +5963,8 @@ keytab: .asc "MACHINE"
         .byte 0
         .asc "SDCARD"
         .byte 0
+        .asc "DISKSOUND"
+        .byte 0
         .asc "DIRDISK"
         .byte 0
         .asc "DIRCART"
@@ -5891,9 +5982,9 @@ keytab: .asc "MACHINE"
         .asc "DIRROM2"
         .byte 0, $FF
 keyset: .word k_mach, k_ram, k_os, k_os8, k_basr, k_basic, k_vbxe, k_pokey, k_speed, k_scan, k_vout
-        .word k_joy, k_tape, k_pad, k_noup, k_sdc, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
+        .word k_joy, k_tape, k_pad, k_noup, k_sdc, k_dsnd, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
 keyput: .word w_mach, w_ram, w_os, w_os8, w_basr, w_basic, w_vbxe, w_pokey, w_speed, w_scan, w_vout
-        .word w_joy, w_tape, w_pad, w_noup, w_sdc, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
+        .word w_joy, w_tape, w_pad, w_noup, w_sdc, w_dsnd, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
 
 k_mach: LDA cfg0_sh
         AND #$F7
@@ -6147,6 +6238,18 @@ k_noup: JSR valon
         AND #$DF
         BCC @s
         ORA #$20
+@s:     STA cfg2_sh
+        RTS
+; DISKSOUND=OFF / LOW / HIGH (CFG2 bits 7:6)
+k_dsnd: LDA cfg2_sh
+        AND #$3F
+        LDX VALB
+        CPX #'L'
+        BNE @h
+        ORA #$40
+@h:     CPX #'H'
+        BNE @s
+        ORA #$80
 @s:     STA cfg2_sh
         RTS
 ; VIDEO=VGA / RGB (CFG2 bit 4)
@@ -6423,6 +6526,21 @@ padtx:  .word c_std, c_up, c_f3, c_cup
 w_noup: LDA cfg2_sh
         AND #$20
         JMP w_on
+w_dsnd: JSR dsnd
+        BEQ @off
+        LSR A
+        BNE @hi
+        LDA #<c_low
+        LDX #>c_low
+        JMP ctxt
+@hi:    LDA #<c_high
+        LDX #>c_high
+        JMP ctxt
+@off:   JMP w_on                ; Z = 1: OFF
+c_low:  .asc "LOW"
+        .byte 0
+c_high: .asc "HIGH"
+        .byte 0
 w_vout: LDA cfg2_sh
         AND #$10
         BEQ @v
@@ -7077,7 +7195,7 @@ ent_bi: .asc "<BUILT-I"
         .fill 20,0
 
 labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas, l_mach, l_os, l_basic, l_ram
-        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_next
+        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_dsnd, l_next
 l_mach: .scr "MACHINE"
         .byte $FF
 l_os:   .scr "OS"
@@ -7108,6 +7226,8 @@ l_scan: .scr "SCANLINES"
         .byte $FF
 l_vout: .scr "VIDEO OUT"
         .byte $FF
+l_dsnd: .scr "DISK SOUND"
+        .byte $FF
 l_swap: .scr "SWAP JOYS"
         .byte $FF
 l_pad:  .scr "PAD MODE"
@@ -7127,6 +7247,7 @@ s_speed:.scr "1X          2X          4X          8X          16X         "
 s_pad:  .scr "STANDARD    A=UP  C=F2  A=F3  C=F2  C=UP  A=F2  "
 s_sdc:  .scr "1           2           "
 s_vout: .scr "VGA 31KHZ   RGB 15KHZ   "
+s_dsnd: .scr "OFF         LOW         HIGH        "
 s_ram8: .scr "8K          16K         32K         48K         52K         "
 s_xl:   .scr "XL/XE"
         .byte $FF
