@@ -1,0 +1,73 @@
+Atari XL/XE + VBXE core for the ZX Spectrum Next (Issue 5) - sources and their terms
+==================================================================================
+
+This core combines files from several projects. Every file keeps its own header;
+the terms of the original authors apply to their files and to works derived from
+them. The bitstream (core3.bit) combines all of them, so the most restrictive terms
+apply to it: NON-COMMERCIAL USE ONLY (see section 1).
+
+----------------------------------------------------------------------------------
+1. Atari800_MiSTer - https://github.com/MiSTer-devel/Atari800_MiSTer
+----------------------------------------------------------------------------------
+Files: rtl/a8core (incl. rtl/a8core/pokeymax), rtl/sioemu, rtl/components,
+       rtl/vbxe (palette data), asm/ (PBI BIOS, XEX loader)
+Changes for the ZX Next are marked "-- NEXT:" in these files.
+
+  (c) 2013-2017 Mark Watson (Atari800 core, eclaireXL, PokeyMax)
+      "I am happy for anyone to use these for non-commercial use. If my vhdl files
+      are used commercially or sold please contact me for explicit permission at
+      scrameta@gmail.com. This applies for source and binary form and derived works."
+  (c) Matthias Reichl: cart_logic.vhd and cartridge support.
+  (c) Peter Wendrich: cpu_65xx (6502 core), used with permission as part of the
+      Atari800 core - contact the author for any other use. This project also
+      uses it as the OSD processor (rtl/osd/osd_a8.vhd).
+  (c) 2026 Wojciech Mostowski: VBXE (vbxe.vhdl, vbxe_blitter.vhdl) and other
+      extensions. Reuse is allowed if (a) the author is informed by e-mail and
+      (b) no interests or rights of the original VBXE authors (Tomasz Piorek,
+      Agnieszka Bartkowicz) are violated.
+  GTIA palette data: laoo and Altirra (see gtia_palette.vhdl).
+  The complete list of files and authors is in the COPYRIGHT_NOTICE of the
+  Atari800_MiSTer repository.
+
+----------------------------------------------------------------------------------
+2. ZX Spectrum Next - https://gitlab.com/SpectrumNext/ZX_Spectrum_Next_FPGA, GPL-3.0
+----------------------------------------------------------------------------------
+  constraints/atari_next_issue5.xdc: made from cores/zxnext/src/zxnext_pins_issue5.xdc
+  rtl/top/atari_next_top_issue5.vhd: port list of zxnext_top_issue5.vhd
+
+----------------------------------------------------------------------------------
+3. Built-in ROMs - Altirra (Avery Lee)
+----------------------------------------------------------------------------------
+Files: sdcard/machines/atarixe_vbxe/altirra/*, rtl/osd/boot_rom_pkg.vhd (generated)
+
+  AltirraOS for XL/XE/XEGS Computers, Altirra 8K BASIC
+  Copyright (c) 2017-2026 Avery Lee, All Rights Reserved.
+    Copying and distribution of this file, with or without modification,
+    are permitted in any medium without royalty provided the copyright
+    notice and this notice are preserved.  This file is offered as-is,
+    without any warranty.
+  See sdcard/machines/atarixe_vbxe/altirra/readme.html.
+
+No original Atari ROMs are included.
+
+----------------------------------------------------------------------------------
+4. New code of this project - GPL-3.0 (see LICENSE)
+----------------------------------------------------------------------------------
+(c) 2026 AtariNext contributors
+
+  rtl/platform/*, rtl/osd/osd_a8.vhd, rtl/osd/spi_master.vhd, rtl/top/*
+  tools/* (incl. the firmware tools/osd/osd_a8.asm), scripts/*, sim/*, docs/*
+  constraints/atari_next_timing.xdc
+  sdcard/machines/atarixe_vbxe/core.cfg, core.nxi
+
+  For the files in sections 1 to 3 GPL-3.0 does not replace the terms of their authors.
+
+How this code was made: an earlier version of this core used a platform layer, tools
+and SD card / FAT32 routines of another project, whose repository states no licence.
+None of those files are part of this version. The parts concerned were written again by
+AI agents (Claude) from written functional specifications and public standards (HDMI
+1.3a, SD, FAT32, Xilinx documentation). The specifications were written with knowledge
+of the earlier version; the agents that wrote the code were told not to read it. The
+result was compared with the sources of the other project by script. What remains in
+common: declarations and port names, standard constants, official ZX Next names and
+short, usual code sequences. This describes the method; it is not a legal opinion.
