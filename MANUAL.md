@@ -37,7 +37,7 @@
 
 | Przycisk / klawisz | Działanie |
 |--------------------|-----------|
-| **DRIVE**, **F12** (PS/2) lub **START** pada MD | Otwiera i zamyka menu. Atari stoi, dopóki menu jest otwarte. |
+| **DRIVE**, **F12** (PS/2) lub **START** pada MD | Otwiera i zamyka menu. Atari stoi, a dźwięk jest wyciszony, dopóki menu jest otwarte. |
 | **NMI** lub **F9** (PS/2) | Klawisz RESET Atari (ciepły restart) |
 | **RESET** (krótko) lub **F10** (PS/2) | Zimny start Atari |
 | **RESET** (dłużej niż 2 s) | Powrót do ZX Spectrum Next |
@@ -203,7 +203,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 
 | Button / key | Action |
 |--------------|--------|
-| **DRIVE**, **F12** (PS/2) or MD pad **START** | Opens and closes the menu. The Atari is paused while the menu is open. |
+| **DRIVE**, **F12** (PS/2) or MD pad **START** | Opens and closes the menu. The Atari is paused and muted while the menu is open. |
 | **NMI** or **F9** (PS/2) | Atari RESET key (warm restart) |
 | **RESET** (short press) or **F10** (PS/2) | Atari cold start |
 | **RESET** (longer than 2 s) | Back to the ZX Spectrum Next |

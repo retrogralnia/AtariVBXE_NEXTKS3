@@ -78,7 +78,7 @@ Prosta instrukcja obsługi (PL/EN) ze wszystkimi skrótami klawiszowymi: [`MANUA
 
 | Klawisz / przycisk | Funkcja |
 |--------------------|---------|
-| DRIVE, F12 lub START pada MD | Otwiera i zamyka menu OSD (Atari stoi, dopóki menu jest otwarte) |
+| DRIVE, F12 lub START pada MD | Otwiera i zamyka menu OSD (Atari stoi i milczy, dopóki menu jest otwarte) |
 | NMI lub F9 | Ciepły restart (klawisz RESET Atari) |
 | RESET (krótko) lub F10 | Zimny start Atari |
 | RESET (dłużej niż 2 s) | Powrót do rdzenia ZX Next |
@@ -187,6 +187,7 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
   - `tb_tmds`, `tb_hdmi`, `tb_hdmi_resampler`: kodowanie TMDS, cały strumień HDMI z dźwiękiem dekodowany
     z pinów według HDMI 1.3a, pasmo i tłumienie resamplera 48 kHz (kilka minut);
   - `tb_sram_tdm_stress`, `tb_sd_card`, `tb_unisim_stub`: kontroler SRAM pod obciążeniem i modele do symulacji;
+  - `tb_audio_mute`: wyciszanie dźwięku na czas otwartego menu;
   - `tb_osd_boot`: procesor OSD z prawdziwym firmware, SRAM i kartą SD, bez Atari i obrazu: start, menu, lista plików,
     wczytanie ATR (ok. 10 minut; obraz karty: `python sim/mk_sd_image.py build/sim/fat32.img`);
   - `tb_atari_boot`: cały top z modelami SRAM i karty SD; start Altirry i zrzut klatek

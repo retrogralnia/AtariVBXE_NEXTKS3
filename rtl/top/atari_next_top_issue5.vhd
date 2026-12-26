@@ -238,7 +238,8 @@ architecture rtl of atari_next_top_issue5 is
   signal vhs, vvs, vbl : std_logic;                   -- Atari sync and blank, active high
   signal vga_rgb   : t_rgb24;
   signal vga_hs_n, vga_vs_n : std_logic;
-  signal aud_l, aud_r : std_logic_vector(15 downto 0);
+  signal snd_l, snd_r : std_logic_vector(15 downto 0);  -- sound of the Atari
+  signal aud_l, aud_r : std_logic_vector(15 downto 0);  -- the same, silent while the menu is open
   signal aud_mono  : std_logic_vector(15 downto 0) := (others => '0');
 
 begin
@@ -446,8 +447,8 @@ begin
       hs_o         => vhs,
       vs_o         => vvs,
       blank_o      => vbl,
-      audio_l_o    => aud_l,
-      audio_r_o    => aud_r,
+      audio_l_o    => snd_l,
+      audio_r_o    => snd_r,
       o_req_i      => mem_req,
       o_we_i       => mem_we,
       o_addr_i     => mem_addr,
@@ -527,6 +528,13 @@ begin
       vgaclk_o  => vgaclk_o,
       vgaclkn_o => vgaclkn_o
     );
+
+  ---------------------------------------------------------------------------------------------
+  -- Mute while the OSD menu has stopped the Atari (for HDMI, line out and speaker)
+  ---------------------------------------------------------------------------------------------
+  mute_i : entity work.audio_mute
+    port map (clk_i => clk_sys, rst_i => rst_sys, mute_i => pause,
+              l_i => snd_l, r_i => snd_r, l_o => aud_l, r_o => aud_r);
 
   ---------------------------------------------------------------------------------------------
   -- Analogue audio
