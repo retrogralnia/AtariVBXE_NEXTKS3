@@ -17,7 +17,11 @@ Changes for the ZX Next are marked "-- NEXT:" in these files.
       "I am happy for anyone to use these for non-commercial use. If my vhdl files
       are used commercially or sold please contact me for explicit permission at
       scrameta@gmail.com. This applies for source and binary form and derived works."
-  (c) Matthias Reichl: cart_logic.vhd and cartridge support.
+  (c) Matthias Reichl: cartridge support. Three files are under the GNU LGPL, version 2
+      or later (text of version 2.1: LICENSES/LGPL-2.1.txt):
+        rtl/a8core/cart_logic.vhd     (c) 2011-2014 Matthias Reichl
+        rtl/a8core/freezer_logic.vhd  (c) 2011-2012 Matthias Reichl
+        rtl/a8core/pbi_rom.vhdl       (c) 2025 Wojciech Mostowski, (c) 2011-2014 Matthias Reichl
   (c) Peter Wendrich: cpu_65xx (6502 core), used with permission as part of the
       Atari800 core - contact the author for any other use. This project also
       uses it as the OSD processor (rtl/osd/osd_a8.vhd).
@@ -26,6 +30,7 @@ Changes for the ZX Next are marked "-- NEXT:" in these files.
       (b) no interests or rights of the original VBXE authors (Tomasz Piorek,
       Agnieszka Bartkowicz) are violated.
   GTIA palette data: laoo and Altirra (see gtia_palette.vhdl).
+  Some small files (memories, FIFOs, data tables, asm/) carry no notice of their own.
   The complete list of files and authors is in the COPYRIGHT_NOTICE of the
   Atari800_MiSTer repository.
 
@@ -51,14 +56,22 @@ Files: sdcard/machines/AtariXE_VBXE2/altirra/*, rtl/osd/boot_rom_pkg.vhd (genera
 No original Atari ROMs are included.
 
 ----------------------------------------------------------------------------------
-4. New code of this project - GPL-3.0 (see LICENSE)
+4. New code of this project - GPL-3.0 or later, with an additional permission
 ----------------------------------------------------------------------------------
 (c) 2026 AtariNext contributors
 
   rtl/platform/*, rtl/osd/osd_a8.vhd, rtl/osd/spi_master.vhd, rtl/top/*
   tools/* (incl. the firmware tools/osd/osd_a8.asm), scripts/*, sim/*, docs/*
   constraints/atari_next_timing.xdc
-  sdcard/machines/AtariXE_VBXE2/core.cfg, core.nxi
+  sdcard/machines/AtariXE_VBXE2/core.cfg, MANUAL.md, README.md
+
+  Additional permission under section 7 of the GNU GPL version 3: you may combine this
+  code with the files listed in sections 1 and 3, and convey the resulting work (source
+  and bitstream), although those files are under terms that are not compatible with the
+  GPL. The GPL still applies to this code itself. You may remove this permission from
+  your own copies.
+  This permission cannot cover code of others. The pin constraints and the port list
+  taken from the ZX Spectrum Next sources (section 2) are GPL-3.0 without it.
 
   For the files in sections 1 to 3 GPL-3.0 does not replace the terms of their authors.
 
@@ -71,3 +84,21 @@ of the earlier version; the agents that wrote the code were told not to read it.
 result was compared with the sources of the other project by script. What remains in
 common: declarations and port names, standard constants, official ZX Next names and
 short, usual code sequences. This describes the method; it is not a legal opinion.
+
+----------------------------------------------------------------------------------
+5. Picture and names
+----------------------------------------------------------------------------------
+  core.nxi (picture in the core menu) shows an Atari 130XE. The author of the original
+  picture is not recorded here, so no licence is stated for it.
+  "Atari" and "ZX Spectrum Next" are trademarks of their owners. This is a hobby project,
+  not connected with or approved by them.
+
+----------------------------------------------------------------------------------
+6. If you pass this core on
+----------------------------------------------------------------------------------
+  - Not for sale or other commercial use without the permission of Mark Watson.
+  - Keep this file, LICENSE and LICENSES/ with it. With the bitstream also give the
+    complete source code, or say where it can be downloaded.
+  - Tell Wojciech Mostowski by e-mail about the use of his VBXE.
+  - Add no original Atari ROMs and no games without the right to do so.
+  - No warranty: the core is provided "as is" (sections 15 and 16 of LICENSE).

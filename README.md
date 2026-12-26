@@ -24,7 +24,10 @@ User manual (English/Polish) with all keyboard shortcuts: [`MANUAL.md`](MANUAL.m
 - Mark Watson's Atari800 files: **non-commercial use only**; commercial use or sale (source,
   binary, derived works) needs his permission. This applies to the whole bitstream.
 - VBXE (Wojciech Mostowski): please inform the author by e-mail when reusing it.
-- New code of this project: GPL-3.0 (`LICENSE`), as far as it does not conflict with the terms above.
+- Cartridge, freezer and PBI ROM logic (Matthias Reichl, Wojciech Mostowski): LGPL 2 or later (`LICENSES/LGPL-2.1.txt`).
+- New code of this project: GPL-3.0 or later (`LICENSE`), with an additional permission to combine it with the
+  Atari800 and Altirra files (section 4 of `COPYRIGHT_NOTICE`).
+- What to do when you pass the core on: section 6 of `COPYRIGHT_NOTICE`.
 - No original Atari ROMs are included. Use only ROM images you are entitled to use.
 
 ---
@@ -62,7 +65,7 @@ Funkcje procesora ARM MiSTera przejmuje drugi procesor 6502 (OSD).
 
 1. Zbuduj rdzeń (niżej) i skopiuj katalog
    `build/sd/machines/AtariXE_VBXE2/` na kartę SD Nexta jako `machines/AtariXE_VBXE2/`
-   (pliki `core3.bit`, `core.cfg`, `core.nxi` - obrazek na liście rdzeni, katalog `altirra/`).
+   (pliki `core3.bit`, `core.cfg`, `core.nxi` - obrazek na liście rdzeni, katalog `altirra/`, katalog `doc/` z instrukcją i licencjami).
 2. Obrazy dyskietek (`.ATR`), programy (`.XEX`), kasety (`.CAS`) i kartridże (`.CAR`, `.ROM`, `.BIN`) umieść w katalogu `SD:/ATARI`
    (bez niego OSD pokazuje katalog główny). Podkatalogi są obsługiwane. Lista plików pokazuje
    długie nazwy (do 30 znaków, znaki spoza ASCII jako `?`), posortowane: najpierw katalogi, potem pliki.
@@ -223,7 +226,8 @@ docs           MEMORY_MAP.md
 
 ## Licencje
 
-Zobacz sekcję *License* na początku i `COPYRIGHT_NOTICE`. Nowy kod projektu: GPL-3.0 (`LICENSE`). Część plików Atari (Mark Watson) jest przeznaczona wyłącznie do użytku
+Zobacz sekcję *License* na początku i `COPYRIGHT_NOTICE`. Nowy kod projektu: GPL-3.0 lub nowsza (`LICENSE`)
+z dodatkową zgodą na łączenie z plikami Atari800 i Altirry. Obsługa kartridży, freezera i PBI ROM: LGPL 2 lub nowsza. Część plików Atari (Mark Watson) jest przeznaczona wyłącznie do użytku
 niekomercyjnego. Autor VBXE (Wojciech Mostowski) prosi o informację e-mailem o każdym ponownym
 wykorzystaniu. AltirraOS i Altirra BASIC (Avery Lee) mają licencję all-permissive. Oryginalne ROM-y
 Atari nie są dołączone.

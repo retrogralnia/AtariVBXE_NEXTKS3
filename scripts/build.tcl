@@ -137,6 +137,8 @@ proc build {} {
   file delete -force $out
   file mkdir $out
   foreach f [glob sdcard/machines/$core_name/*] { file copy -force $f $out }
+  file mkdir $out/doc
+  foreach f {MANUAL.md COPYRIGHT_NOTICE LICENSE LICENSES} { file copy -force $f $out/doc }
   run_tool tools/bit/bitfix.py build/core.bit $out/core3.bit $core_name
   run_tool tools/bit/bitcheck.py $out/core3.bit
   set size [file size $out/core3.bit]

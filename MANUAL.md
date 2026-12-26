@@ -1,4 +1,4 @@
-# Atari XL/XE + VBXE – ZX Spectrum Next (v0.2)
+# Atari XL/XE + VBXE – ZX Spectrum Next (v0.3)
 
 **[Polski](#instrukcja-obsługi-polski)** · **[English](#user-manual-english)**
 
@@ -13,7 +13,11 @@
    (podkatalogi są dozwolone).
 3. Własne pliki systemu Atari (OS) i BASIC-a (opcjonalnie) umieść w `SD:/ATARI/ROMS`.
    Bez nich rdzeń używa wbudowanych AltirraOS i Altirra BASIC.
-4. Włącz Nexta z wciśniętym klawiszem **C**, wybierz **Cores** i uruchom rdzeń Atari.
+4. Włącz Nexta z wciśniętym klawiszem **C**, wybierz **Cores** i zainstaluj rdzeń „Atari XE VBXE 2”.
+
+**Aktualizacja:** zastąp plik `core3.bit` na karcie nowym i zainstaluj rdzeń ponownie (krok 4). Samo skopiowanie pliku nie wystarczy.
+
+Karta SD musi mieć system plików FAT32. Telewizor lub monitor musi przyjmować obraz 50 Hz (720×576).
 
 ## 2. Szybki start
 
@@ -25,6 +29,9 @@
 
 > Po włożeniu nowej dyskietki do D1 zawsze trzeba zrobić **COLD START**,
 > bo inaczej Atari nie zacznie się z niej ładować.
+
+> **Zapis na dyskietkę nie trafia na kartę SD.** Gra może zapisywać stan na dyskietce, ale zmiany są tylko
+> w pamięci rdzenia. Znikają po wyłączeniu zasilania, powrocie do Nexta albo ponownym wczytaniu pliku ATR.
 
 **Inne pliki:**
 - **Program XEX w D1:** uruchamia się sam, od razu po wybraniu.
@@ -131,7 +138,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | DISABLE UP | ON: krzyżak pada nie daje kierunku w górę, gdy w górę jest na A lub C (patrz punkt 7) |
 | SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
 | VIDEO OUT | Złącze VGA: VGA 31KHZ (monitor) albo RGB 15KHZ (telewizor przez SCART) |
-| DISK SOUND | Dźwięk pracującej stacji dysków (praca głowicy): OFF (domyślnie), LOW – cichy, HIGH – głośny. Nie spowalnia wczytywania |
+| DISK SOUND | Dźwięk pracującej stacji dysków: OFF (domyślnie), LOW – cichy, HIGH – głośny (patrz punkt 8) |
 | EXIT TO NEXT | Powrót do ZX Spectrum Next (ENTER dwa razy) |
 
 ## 7. Joysticki i pady Mega Drive
@@ -153,7 +160,16 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
     Po włączeniu (ON) działa tylko na przycisku, więc nie skoczysz przypadkiem krzyżakiem. W menu krzyżak działa zawsze.
     Nie dotyczy zwykłych joysticków ani pozostałych trybów.
 
-## 8. Ustawienia
+## 8. Dźwięk stacji dysków (DISK SOUND)
+
+- **Krótkie „brzyyy”:** głowica przechodzi na inną ścieżkę. Im dalej, tym dłuższy dźwięk.
+- **„Brzyyy” i trzy stuknięcia:** głowica wraca na ścieżkę 0.
+- **Cisza:** odczyt kolejnych sektorów tej samej ścieżki, kaseta, kartridż i otwarte menu.
+
+Dźwięk dotyczy stacji D1–D4, także programów XEX. Zmiana działa od razu, bez zimnego startu,
+i nie spowalnia wczytywania.
+
+## 9. Ustawienia
 
 - Ustawienia zapisują się same do `SD:/ATARI/SETUP.CFG` po zamknięciu menu i wracają przy kolejnym starcie.
 - Po zmianie ustawień maszyny (np. pamięci, OS, BASIC-a) Atari robi zimny start, gdy zamkniesz menu.
@@ -162,17 +178,43 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 - `SETUP.CFG` to zwykły plik tekstowy, który można edytować na PC. Po edycji rdzeń przy następnej zmianie
   zapisuje go od nowa w swoim formacie (komentarze znikają).
 
-## 9. Wskazówki i problemy
+## 10. Obsługiwane pliki i ograniczenia
+
+| Plik | Gdzie | Ograniczenia |
+|------|-------|--------------|
+| `.ATR` | D1 – D4 | 192 KB na stację. Większy obraz (do 768 KB w D1) zajmuje też kolejne stacje i wysuwa ich dyskietki |
+| `.XEX` | D1 – D4 | Do ok. 767 KB w D1, 575 KB w D2, 383 KB w D3, 191 KB w D4 |
+| `.CAR`, `.ROM`, `.BIN` | CARTRIDGE | Pliki CAR z nagłówkiem i surowe obrazy (8 KB, 16 KB i inne rozmiary) |
+| `.CAS` | CASSETTE | Do 256 KB; kasety turbo nie są obsługiwane |
+| `.ROM`, `.BIN` | OS, BASIC | OS XL/XE 16 KB, OS 400/800 10 KB, BASIC 8 KB |
+
+- Tylko system PAL (50 Hz); NTSC nie jest obsługiwany.
+- Programy XEX, które ładują się pod adresy $0400–$047F lub $0700–$087F, nie zadziałają.
+
+## 11. Wskazówki i problemy
 
 - **Nowa dyskietka się nie ładuje:** zrób COLD START (pierwsza pozycja menu).
 - **Gra nie działa z BASIC-iem:** ustaw BASIC na OFF.
 - **Brak obrazu na monitorze VGA po wybraniu RGB 15KHZ:** otwórz menu na ekranie HDMI (HDMI działa zawsze)
   albo wpisz `VIDEO=VGA` w `SETUP.CFG` na PC.
+- **Nie słychać stacji dysków:** ustaw DISK SOUND na LOW albo HIGH (domyślnie jest OFF).
 - **RGB przez SCART:** kabel VGA→SCART musi sam dawać napięcie na pinach 8 i 16 SCART.
 - **Komunikat READ ERROR:** zrób zdjęcie ekranu z błędem (wiersze z liczbami, także wiersz `C8 …` pod komunikatem) i zgłoś je autorowi.
 - **Po błędzie karty** (READ ERROR, SD CARD ERROR) rdzeń dla bezpieczeństwa nie zapisuje już ustawień na kartę
   aż do wyłączenia zasilania. Ustawienia działają, ale nie zostaną zapamiętane. Kod `C5` w komunikacie
   oznacza przekłamane dane (zakłócenia na linii karty).
+
+## 12. Licencja i autorzy
+
+- **Tylko do użytku niekomercyjnego.** Rdzenia nie wolno sprzedawać bez zgody Marka Watsona, autora logiki Atari.
+- Możesz go przekazywać dalej za darmo razem z plikami licencji i kodem źródłowym albo informacją, skąd go pobrać.
+- Rdzeń jest udostępniany bez żadnej gwarancji.
+- **Autorzy:** logika Atari – Mark Watson i współtwórcy Atari800_MiSTer; VBXE – Wojciech Mostowski (oryginalna karta:
+  Tomasz Piórek i Agnieszka Bartkowicz); kartridże – Matthias Reichl; procesor 6502 – Peter Wendrich;
+  AltirraOS i Altirra BASIC – Avery Lee; opis płyty – projekt ZX Spectrum Next.
+- Nowy kod projektu: GPL-3.0 lub nowsza. Pełne warunki: pliki `COPYRIGHT_NOTICE`, `LICENSE` i `LICENSES`
+  (na karcie w katalogu `doc` rdzenia).
+- Oryginalne ROM-y Atari i gry nie są dołączone. Używaj tylko plików, do których masz prawo.
 
 ---
 
@@ -185,7 +227,11 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
    (subfolders are allowed).
 3. Optional: put your own Atari OS and BASIC files in `SD:/ATARI/ROMS`.
    Without them the core uses the built-in AltirraOS and Altirra BASIC.
-4. Power on the Next while holding **C**, choose **Cores** and start the Atari core.
+4. Power on the Next while holding **C**, choose **Cores** and install the core "Atari XE VBXE 2".
+
+**Update:** replace `core3.bit` on the card with the new one and install the core again (step 4). Copying the file alone is not enough.
+
+The SD card must use the FAT32 file system. The TV or monitor must accept a 50 Hz picture (720×576).
 
 ## 2. Quick start
 
@@ -197,6 +243,9 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 
 > After inserting a new disk in D1 you must always do a **COLD START**,
 > otherwise the Atari will not start loading from it.
+
+> **Writes to a disk do not reach the SD card.** A game can save to its disk, but the changes are kept only in
+> the memory of the core. They are lost at power-off, on return to the Next, or when the ATR file is loaded again.
 
 **Other files:**
 - **XEX program in D1:** starts by itself as soon as it is selected.
@@ -303,7 +352,7 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | DISABLE UP | ON: the direction pad gives no up while A or C is up (see section 7) |
 | SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
 | VIDEO OUT | VGA connector: VGA 31KHZ (monitor) or RGB 15KHZ (TV via SCART) |
-| DISK SOUND | Sound of a working disk drive (head movement): OFF (default), LOW, HIGH. Does not slow down loading |
+| DISK SOUND | Sound of a working disk drive: OFF (default), LOW – quiet, HIGH – loud (see section 8) |
 | EXIT TO NEXT | Back to the ZX Spectrum Next (press ENTER twice) |
 
 ## 7. Joysticks and Mega Drive pads
@@ -325,23 +374,58 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
     When ON, only the button gives up, so you cannot jump by accident with the direction pad. The menu always uses the
     direction pad normally. Ordinary joysticks and the other modes are not affected.
 
-## 8. Settings
+## 8. Disk drive sound (DISK SOUND)
+
+- **Short buzz:** the head moves to another track. The further it goes, the longer the sound.
+- **Buzz and three knocks:** the head returns to track 0.
+- **Silence:** reading more sectors of the same track, tape, cartridge, and while the menu is open.
+
+It applies to drives D1–D4, including XEX programs. A change works at once, without a cold start,
+and does not slow down loading.
+
+## 9. Settings
 
 - Settings are saved automatically to `SD:/ATARI/SETUP.CFG` when the menu closes, and restored at the next start.
 - After changing machine settings (e.g. memory, OS, BASIC) the Atari does a cold start when you close the menu.
 - All menu options are saved: machine, memory, OS, BASIC file and on/off, VBXE, POKEY, CPU speed,
-  scanlines, video output, drive sound, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
+  scanlines, video output, disk sound, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
 - `SETUP.CFG` is a plain text file that can be edited on a PC. After editing, the core rewrites it in its
   own format at the next change (comments are lost).
 
-## 9. Tips and troubleshooting
+## 10. Supported files and limits
+
+| File | Where | Limits |
+|------|-------|--------|
+| `.ATR` | D1 – D4 | 192 KB per drive. A larger image (up to 768 KB in D1) also takes the next drives and ejects their disks |
+| `.XEX` | D1 – D4 | Up to about 767 KB in D1, 575 KB in D2, 383 KB in D3, 191 KB in D4 |
+| `.CAR`, `.ROM`, `.BIN` | CARTRIDGE | CAR files with a header and raw images (8 KB, 16 KB and other sizes) |
+| `.CAS` | CASSETTE | Up to 256 KB; turbo tapes are not supported |
+| `.ROM`, `.BIN` | OS, BASIC | XL/XE OS 16 KB, 400/800 OS 10 KB, BASIC 8 KB |
+
+- PAL (50 Hz) only; NTSC is not supported.
+- XEX programs that load to $0400–$047F or $0700–$087F do not work.
+
+## 11. Tips and troubleshooting
 
 - **A new disk does not load:** do a COLD START (the first menu item).
 - **A game does not work with BASIC:** set BASIC to OFF.
 - **No picture on a VGA monitor after selecting RGB 15KHZ:** open the menu on the HDMI screen
   (HDMI always works), or write `VIDEO=VGA` in `SETUP.CFG` on a PC.
+- **No disk drive sound:** set DISK SOUND to LOW or HIGH (the default is OFF).
 - **RGB via SCART:** the VGA→SCART cable must supply the voltage on SCART pins 8 and 16 itself.
 - **READ ERROR message:** take a photo of the error screen (the rows with numbers, including the `C8 …` row below the message) and report it to the author.
 - **After a card error** (READ ERROR, SD CARD ERROR) the core, for safety, no longer writes settings to the card
   until power-off. Settings still work but are not remembered. Code `C5` in the message means
   corrupted data (noise on the card line).
+
+## 12. Licence and authors
+
+- **Non-commercial use only.** The core may not be sold without the permission of Mark Watson, author of the Atari logic.
+- You may pass it on free of charge together with the licence files and the source code, or a note where to get it.
+- The core comes without any warranty.
+- **Authors:** Atari logic – Mark Watson and the Atari800_MiSTer contributors; VBXE – Wojciech Mostowski (original card:
+  Tomasz Piórek and Agnieszka Bartkowicz); cartridges – Matthias Reichl; 6502 processor – Peter Wendrich;
+  AltirraOS and Altirra BASIC – Avery Lee; board description – the ZX Spectrum Next project.
+- New code of this project: GPL-3.0 or later. Full terms: the files `COPYRIGHT_NOTICE`, `LICENSE` and `LICENSES`
+  (on the card in the `doc` folder of the core).
+- Original Atari ROMs and games are not included. Use only files you are entitled to use.
