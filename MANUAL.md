@@ -8,7 +8,7 @@
 
 ## 1. Instalacja
 
-1. Skopiuj katalog `build/sd/machines/AtariXE_VBXE2/` na kartę SD Nexta jako `SD:/machines/AtariXE_VBXE2/`.
+1. Skopiuj katalog `release/machines/AtariXE_VBXE2/` na kartę SD Nexta jako `SD:/machines/AtariXE_VBXE2/`.
 2. Gry i programy (`.ATR`, `.XEX`, `.CAS`, `.CAR`, `.ROM`, `.BIN`) umieść w katalogu `SD:/ATARI`
    (podkatalogi są dozwolone).
 3. Własne pliki systemu Atari (OS) i BASIC-a (opcjonalnie) umieść w `SD:/ATARI/ROMS`.
@@ -222,7 +222,7 @@ i nie spowalnia wczytywania.
 
 ## 1. Installation
 
-1. Copy the `build/sd/machines/AtariXE_VBXE2/` folder to the Next SD card as `SD:/machines/AtariXE_VBXE2/`.
+1. Copy the `release/machines/AtariXE_VBXE2/` folder to the Next SD card as `SD:/machines/AtariXE_VBXE2/`.
 2. Put games and programs (`.ATR`, `.XEX`, `.CAS`, `.CAR`, `.ROM`, `.BIN`) in `SD:/ATARI`
    (subfolders are allowed).
 3. Optional: put your own Atari OS and BASIC files in `SD:/ATARI/ROMS`.
