@@ -16,7 +16,7 @@ import mkxexboot
 from asm import Assembler, AsmError
 
 ROOT = os.path.normpath(os.path.join(here, '..', '..'))
-ALTIRRA = os.path.join(ROOT, 'sdcard', 'machines', 'atarixe_vbxe', 'altirra')
+ALTIRRA = os.path.join(ROOT, 'sdcard', 'machines', 'AtariXE_VBXE2', 'altirra')
 RTL = os.path.join(ROOT, 'rtl', 'osd')
 SOURCE = os.path.join(here, 'osd_a8.asm')
 ORIGIN, SIZE = 0x8000, 0x8000
@@ -31,7 +31,7 @@ ALTIRRA_NOTICE = [
     'Copying and distribution of this file, with or without modification, are permitted in any medium',
     'without royalty provided the copyright notice and this notice are preserved. This file is offered',
     'as-is, without any warranty.',
-    '(Licence text: sdcard/machines/atarixe_vbxe/altirra/readme.html)']
+    '(Licence text: sdcard/machines/AtariXE_VBXE2/altirra/readme.html)']
 
 
 def build():

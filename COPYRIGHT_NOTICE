@@ -38,7 +38,7 @@ Changes for the ZX Next are marked "-- NEXT:" in these files.
 ----------------------------------------------------------------------------------
 3. Built-in ROMs - Altirra (Avery Lee)
 ----------------------------------------------------------------------------------
-Files: sdcard/machines/atarixe_vbxe/altirra/*, rtl/osd/boot_rom_pkg.vhd (generated)
+Files: sdcard/machines/AtariXE_VBXE2/altirra/*, rtl/osd/boot_rom_pkg.vhd (generated)
 
   AltirraOS for XL/XE/XEGS Computers, Altirra 8K BASIC
   Copyright (c) 2017-2026 Avery Lee, All Rights Reserved.
@@ -46,7 +46,7 @@ Files: sdcard/machines/atarixe_vbxe/altirra/*, rtl/osd/boot_rom_pkg.vhd (generat
     are permitted in any medium without royalty provided the copyright
     notice and this notice are preserved.  This file is offered as-is,
     without any warranty.
-  See sdcard/machines/atarixe_vbxe/altirra/readme.html.
+  See sdcard/machines/AtariXE_VBXE2/altirra/readme.html.
 
 No original Atari ROMs are included.
 
@@ -58,7 +58,7 @@ No original Atari ROMs are included.
   rtl/platform/*, rtl/osd/osd_a8.vhd, rtl/osd/spi_master.vhd, rtl/top/*
   tools/* (incl. the firmware tools/osd/osd_a8.asm), scripts/*, sim/*, docs/*
   constraints/atari_next_timing.xdc
-  sdcard/machines/atarixe_vbxe/core.cfg, core.nxi
+  sdcard/machines/AtariXE_VBXE2/core.cfg, core.nxi
 
   For the files in sections 1 to 3 GPL-3.0 does not replace the terms of their authors.
 

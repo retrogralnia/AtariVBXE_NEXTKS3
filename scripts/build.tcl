@@ -4,11 +4,11 @@
 #   vivado -mode batch -source scripts/build.tcl [-tclargs NAME=value ...]
 #
 # NAME=value sets a generic of the top level, for example G_X0=162.
-# Results: build/core.bit, build/reports/*, build/sd/machines/atarixe_vbxe/* (copy to the SD card).
+# Results: build/core.bit, build/reports/*, build/sd/machines/AtariXE_VBXE2/* (copy to the SD card).
 
 set part      xc7a35tcsg324-2
 set top       atari_next_top_issue5
-set core_name atarixe_vbxe
+set core_name AtariXE_VBXE2   ;# folder and name in the .bit header: the Next tells cores apart by its first 16 characters
 set slot_size 2228224   ;# size of a core slot in the flash of the Next
 set lut_limit 97.0      ;# percent; above this the design is synthesised again for area
 

@@ -6,7 +6,7 @@
 -- Copying and distribution of this file, with or without modification, are permitted in any medium
 -- without royalty provided the copyright notice and this notice are preserved. This file is offered
 -- as-is, without any warranty.
--- (Licence text: sdcard/machines/atarixe_vbxe/altirra/readme.html)
+-- (Licence text: sdcard/machines/AtariXE_VBXE2/altirra/readme.html)
 --
 -- SPDX-License-Identifier: GPL-3.0-or-later
 -- (this file apart from the ROM data)

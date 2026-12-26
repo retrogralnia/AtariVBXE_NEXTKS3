@@ -1,8 +1,8 @@
 # Atari XL/XE + VBXE for the ZX Spectrum Next (Issue 5, 4 MB)
 
 FPGA core of an Atari 800XL/130XE with the VBXE graphics card for the ZX Spectrum Next KS3
-(Issue 5 board). Build it with Vivado (see below), then copy `build/sd/machines/atarixe_vbxe/` to
-`SD:/machines/atarixe_vbxe/`.
+(Issue 5 board). Build it with Vivado (see below), then copy `build/sd/machines/AtariXE_VBXE2/` to
+`SD:/machines/AtariXE_VBXE2/`.
 User manual (English/Polish) with all keyboard shortcuts: [`MANUAL.md`](MANUAL.md).
 
 ## Sources / Credits
@@ -61,7 +61,7 @@ Funkcje procesora ARM MiSTera przejmuje drugi procesor 6502 (OSD).
 ## Instalacja
 
 1. Zbuduj rdzeń (niżej) i skopiuj katalog
-   `build/sd/machines/atarixe_vbxe/` na kartę SD Nexta jako `machines/atarixe_vbxe/`
+   `build/sd/machines/AtariXE_VBXE2/` na kartę SD Nexta jako `machines/AtariXE_VBXE2/`
    (pliki `core3.bit`, `core.cfg`, `core.nxi` - obrazek na liście rdzeni, katalog `altirra/`).
 2. Obrazy dyskietek (`.ATR`), programy (`.XEX`), kasety (`.CAS`) i kartridże (`.CAR`, `.ROM`, `.BIN`) umieść w katalogu `SD:/ATARI`
    (bez niego OSD pokazuje katalog główny). Podkatalogi są obsługiwane. Lista plików pokazuje
@@ -154,7 +154,7 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
 
 `build.tcl` najpierw asembluje firmware OSD (`tools/osd/build_fw.py`), który generuje
 `rtl/osd/osd_rom_pkg.vhd` i `rtl/osd/boot_rom_pkg.vhd`. Wynik: `build/core.bit` i
-`build/sd/machines/atarixe_vbxe/core3.bit`. Sprawdź `build/reports/timing.rpt`
+`build/sd/machines/AtariXE_VBXE2/core3.bit`. Sprawdź `build/reports/timing.rpt`
 (WNS ≥ 0).
 
 ## Testy (bez sprzętu)
