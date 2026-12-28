@@ -36,6 +36,7 @@ PORT (
 
 	-- sio interface
 	SIO_IN1 : IN std_logic;
+	SIO_FAST_DIV : IN std_logic_vector(7 downto 0) := x"00"; -- NEXT: disk speed, replaces the POKEY divisor $28 of the standard disk rate (0 = off)
 	SIO_OUT1 : OUT std_logic;
 
 	SIO_CLOCKIN_IN : IN std_logic;
@@ -535,6 +536,7 @@ PORT MAP(CLK => CLK,
 	WR_EN => POKEY_WRITE_ENABLE(0),
 	RESET_N => RESET_N,
 	SIO_IN1 => SIO_IN1,
+	SIO_FAST_DIV => SIO_FAST_DIV,
 	SIO_CLOCKIN_IN => SIO_CLOCKIN_IN,
 	SIO_CLOCKIN_OUT => SIO_CLOCKIN_OUT,
 	SIO_CLOCKIN_OE => SIO_CLOCKIN_OE,

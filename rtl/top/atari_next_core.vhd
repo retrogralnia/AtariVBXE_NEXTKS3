@@ -58,6 +58,7 @@ entity atari_next_core is
     o_rdata_o    : out   std_logic_vector(7 downto 0);
     o_ack_o      : out   std_logic;
     -- disk drive emulation (sio_handler)
+    sio_fast_i   : in    std_logic_vector(7 downto 0);   -- POKEY divisor for faster disks, 0 = standard
     uart_addr_i  : in    std_logic_vector(4 downto 0);
     uart_en_i    : in    std_logic;
     uart_wr_i    : in    std_logic;
@@ -330,6 +331,7 @@ begin
       SIO_TXD                     => sio_txd,
       SIO_CLOCK                   => sio_clock,
       SIO_CLOCK_IN                => '1',
+      SIO_FAST_DIV                => sio_fast_i,
       SIO_PROC                    => '0',
       SIO_IRQ                     => '0',
       SIO_MOTOR                   => sio_motor,

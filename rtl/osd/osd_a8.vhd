@@ -98,6 +98,7 @@ entity osd_a8 is
     tape_full_i  : in  std_logic;
     tape_motor_i : in  std_logic;
     -- drive_sound
+    sio_fast_o    : out std_logic_vector(7 downto 0) := (others => '0');
     drive_wr_o    : out std_logic := '0';
     drive_steps_o : out std_logic_vector(7 downto 0) := (others => '0')
   );
@@ -469,6 +470,7 @@ begin
           when 16#33# => tape_word(31 downto 24) <= cpu_do;
                          tape_wr <= '1';
           when 16#34# => tape_rst <= cpu_do(0);
+          when 16#36# => sio_fast_o <= cpu_do;
           when 16#35# => drive_steps_o <= cpu_do;
                          drive_wr_o <= '1';
           when others => null;

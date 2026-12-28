@@ -37,6 +37,7 @@ PORT
 	
 	-- sio interface
 	SIO_IN1 : IN std_logic;
+	SIO_FAST_DIV : IN std_logic_vector(7 downto 0) := x"00"; -- NEXT: disk speed, replaces the POKEY divisor $28 of the standard disk rate (0 = off)
 	
 	DATA_OUT : OUT STD_LOGIC_VECTOR(7 DOWNTO 0);
 	
@@ -442,6 +443,7 @@ ARCHITECTURE vhdl OF pokey IS
 	signal pot_counter_reg : std_logic_vector(7 downto 0);
 	
 	signal potgo_write : std_logic;
+	signal audf2_load : std_logic_vector(7 downto 0); -- NEXT
 	
 	signal pot_reset_next : std_logic;
 	signal pot_reset_reg : std_logic;
@@ -670,6 +672,12 @@ BEGIN
 		generic map (COUNT=>1, WIDTH=>8)
 		port map(clk=>clk,sync_reset=>'0',data_in=>audctl_reg(7 downto 0),enable=>enable_179,reset_n=>reset_n,data_out=>audctl_delayed_reg(7 downto 0));	
 	
+	-- NEXT: channels 3+4 joined at 1.79 MHz with $0028 while the serial port uses them: 19200 baud of
+	-- the disk drives. Only this setting gets the faster divisor (tape and music use other ones).
+	audf2_load <= SIO_FAST_DIV when SIO_FAST_DIV /= x"00" and audctl_delayed_reg(5) = '1' and audctl_delayed_reg(3) = '1'
+		and audf3_delayed_reg = x"00" and audf2_delayed_reg = x"28" and skctl_reg(6 downto 4) /= "000"
+		else audf2_delayed_reg;
+
 	-- Instantiate timers
 	timer0 : pokey_countdown_timer
 		generic map (UNDERFLOW_DELAY=>3)
@@ -679,7 +687,7 @@ BEGIN
 		port map(clk=>clk,enable=>audf1_enable,enable_underflow=>enable_179,reset_n=>reset_n,wr_en=>audf1_reload,data_in=>audf1_delayed_reg,DATA_OUT=>audf1_pulse_raw);
 	timer2 : pokey_countdown_timer
 		generic map (UNDERFLOW_DELAY=>3)
-		port map(clk=>clk,enable=>audf2_enable,enable_underflow=>enable_179,reset_n=>reset_n,wr_en=>audf2_reload,data_in=>audf2_delayed_reg,DATA_OUT=>audf2_pulse_raw);
+		port map(clk=>clk,enable=>audf2_enable,enable_underflow=>enable_179,reset_n=>reset_n,wr_en=>audf2_reload,data_in=>audf2_load,DATA_OUT=>audf2_pulse_raw);
 	timer3 : pokey_countdown_timer
 		generic map (UNDERFLOW_DELAY=>3)
 		port map(clk=>clk,enable=>audf3_enable,enable_underflow=>enable_179,reset_n=>reset_n,wr_en=>audf3_reload,data_in=>audf3_delayed_reg,DATA_OUT=>audf3_pulse_raw);		

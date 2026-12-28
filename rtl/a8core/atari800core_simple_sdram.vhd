@@ -84,6 +84,7 @@ ENTITY atari800core_simple_sdram is
 		JOY2_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
 		JOY3_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
 		JOY4_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
+		SIO_FAST_DIV : IN std_logic_vector(7 downto 0) := x"00"; -- NEXT: disk speed, replaces the POKEY divisor $28 of the standard disk rate (0 = off)
 		POT_LINES : IN std_logic_vector(3 downto 0) := "0000"; -- NEXT: POT3..POT0, '1' = high (replaces PADDLE0-3)
 		PADDLE4 : IN signed(7 downto 0) := to_signed(-128,8);
 		PADDLE5 : IN signed(7 downto 0) := to_signed(-128,8);
@@ -425,6 +426,7 @@ PORT MAP
 
 	POT_IN => POT_IN,
 	POT_RESET => POT_RESET,
+	SIO_FAST_DIV => SIO_FAST_DIV,
 	
 	-- PBI
 	ENABLE_179_EARLY => ENABLE_179_EARLY,

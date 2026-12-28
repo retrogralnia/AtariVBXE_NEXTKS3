@@ -86,6 +86,7 @@ ENTITY atari800core IS
 		-- Pokey pots
 		POT_IN : IN STD_LOGIC_VECTOR(7 DOWNTO 0);
 		POT_RESET : OUT STD_LOGIC;
+		SIO_FAST_DIV : IN std_logic_vector(7 downto 0) := x"00"; -- NEXT: disk speed, replaces the POKEY divisor $28 of the standard disk rate (0 = off)
 		
 		-- PBI
 		ENABLE_179_EARLY : out std_logic; -- used for phi2 generation - 1 cycle before orig cpu runs
@@ -481,6 +482,7 @@ PORT MAP(CLK => CLK,
 	POT_RESET => POT_RESET,
 	IRQ_N_OUT => POKEY_IRQ,
 	SIO_IN1 => SIO_RXD,
+	SIO_FAST_DIV => SIO_FAST_DIV,
 	SIO_OUT1 => SIO_TXD,
 	SIO_CLOCKIN_IN => SIO_CLOCKIN_IN,
 	SIO_CLOCKIN_OUT => SIO_CLOCKIN_OUT,

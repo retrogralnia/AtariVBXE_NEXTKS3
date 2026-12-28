@@ -147,7 +147,7 @@ check('OSB' in row(m, 9), 'menu: OS shows OSB')
 
 # ---- scrolling: last items ------------------------------------------------------------------
 for _ in range(30):
-    if m.ram[m.symbol('sel')] == 21: break
+    if m.ram[m.symbol('sel')] == 22: break
     m.press('down', 1, 1)
 m.frames(5)
 t = m.text().upper()

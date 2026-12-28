@@ -130,6 +130,9 @@ Menu OSD:
   wybór zapisywany jako `SDCARD=1/2`;
 - DISK SOUND: OFF / LOW / HIGH – syntezowany dźwięk stacji (kroki głowicy, stuknięcia przy powrocie na ścieżkę 0) przy dostępie do D1–D4
   (domyślnie OFF; zapis `DISKSOUND=OFF/LOW/HIGH`, bity 7:6 CFG2);
+- DISK SPEED: 1X / 2X / 3X – prędkość stacji D1–D4 (19200 / 39000 / 59000 bodów; domyślnie 1X, zapis `DISKSPEED=1X/2X/3X`,
+  rejestr `$D036`). Gdy program ustawi standardowy dzielnik $28, POKEY używa 16 albo 8, więc przyspiesza także zwykły OS.
+  Przy 2X i 3X stacja odpowiada też na komendę `$3F` (US Doubler) i nadaje z prędkością, z jaką przyszła komenda;
 - VIDEO OUT: złącze VGA – VGA 31KHZ (720×576, 50 Hz, jak HDMI) albo RGB 15KHZ (telewizyjne RGB,
   15,6 kHz / 50 Hz, 312 linii jak w Atari; na pinie HSYNC synchronizacja kompozytowa, na pinie VSYNC
   synchronizacja pionowa, poziomy RGB 0,7 V). Kabel VGA→SCART musi sam dać napięcie przełączające
@@ -199,6 +202,8 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
   - `tb_padmode`: przyciski pada we wszystkich trybach PAD MODE i DISABLE UP;
   - `tb_joy2b`: Fire 2/3 widziane przez POKEY (wartości POT, ALLPOT, zwykły i szybki pomiar, wykrywanie Joy2B+);
   - `tb_drive_sound`: dźwięk stacji dysków (kroki, ścieżka 0, poziomy; zapisuje próbki do odsłuchu);
+  - `tb_siospeed`: transmisja POKEY – stacja przy każdej prędkości DISK SPEED i w trybie US Doubler;
+  - `tb_atari_disk`: AltirraOS startuje z dyskietki przy wybranej prędkości (najpierw `python sim/mk_disk_rom.py`; `-gG_FAST=0/16/8`);
   - `tb_audio_mute`: wyciszanie dźwięku na czas otwartego menu;
   - `tb_osd_boot`: procesor OSD z prawdziwym firmware, SRAM i kartą SD, bez Atari i obrazu: start, menu, lista plików,
     wczytanie ATR (ok. 10 minut; obraz karty: `python sim/mk_sd_image.py build/sim/fat32.img`);

@@ -139,6 +139,7 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
 | VIDEO OUT | Złącze VGA: VGA 31KHZ (monitor) albo RGB 15KHZ (telewizor przez SCART) |
 | DISK SOUND | Dźwięk pracującej stacji dysków: OFF (domyślnie), LOW – cichy, HIGH – głośny (patrz punkt 8) |
+| DISK SPEED | Prędkość stacji dysków: 1X (domyślnie, jak oryginał), 2X, 3X (patrz punkt 8) |
 | EXIT TO NEXT | Powrót do ZX Spectrum Next (ENTER dwa razy) |
 
 ## 7. Joysticki i pady Mega Drive
@@ -185,12 +186,20 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 Dźwięk dotyczy stacji D1–D4, także programów XEX. Zmiana działa od razu, bez zimnego startu,
 i nie spowalnia wczytywania.
 
+### Szybsze ładowanie (DISK SPEED)
+
+- **1X:** prędkość prawdziwej stacji i najlepsza zgodność. **2X** i **3X** skracają ładowanie mniej więcej dwa i trzy razy.
+- Działa z plikami ATR i XEX, także ze zwykłym systemem Atari. Programy z obsługą US Doubler same korzystają z większej prędkości.
+- Kasety mają własne ustawienie prędkości (pozycja CASSETTE).
+- Część gier z własnym programem ładującym lub zabezpieczeniem wymaga 1X.
+- Zmiana działa od razu, najlepiej zrób ją, gdy nic się nie ładuje. Dźwięk transmisji jest wtedy wyższy.
+
 ## 9. Ustawienia
 
 - Ustawienia zapisują się same do `SD:/ATARI/SETUP.CFG` po zamknięciu menu i wracają przy kolejnym starcie.
 - Po zmianie ustawień maszyny (np. pamięci, OS, BASIC-a) Atari robi zimny start, gdy zamkniesz menu.
 - Zapisywane są wszystkie opcje menu: maszyna, pamięć, OS, plik i włączenie BASIC-a, VBXE, POKEY, prędkość CPU,
-  scanlines, wyjście wideo, dźwięk stacji, joysticki, tryb pada, DISABLE UP, prędkość taśmy, karta SD i ostatnie katalogi.
+  scanlines, wyjście wideo, dźwięk i prędkość stacji, joysticki, tryb pada, DISABLE UP, prędkość taśmy, karta SD i ostatnie katalogi.
 - `SETUP.CFG` to zwykły plik tekstowy, który można edytować na PC. Po edycji rdzeń przy następnej zmianie
   zapisuje go od nowa w swoim formacie (komentarze znikają).
 
@@ -211,6 +220,7 @@ i nie spowalnia wczytywania.
 
 - **Nowa dyskietka się nie ładuje:** zrób COLD START (pierwsza pozycja menu).
 - **Gra nie działa z BASIC-iem:** ustaw BASIC na OFF.
+- **Gra z dyskietki zatrzymuje się podczas ładowania:** ustaw DISK SPEED na 1X i zrób COLD START.
 - **Brak obrazu na monitorze VGA po wybraniu RGB 15KHZ:** otwórz menu na ekranie HDMI (HDMI działa zawsze)
   albo wpisz `VIDEO=VGA` w `SETUP.CFG` na PC.
 - **Nie słychać stacji dysków:** ustaw DISK SOUND na LOW albo HIGH (domyślnie jest OFF).
@@ -369,6 +379,7 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
 | VIDEO OUT | VGA connector: VGA 31KHZ (monitor) or RGB 15KHZ (TV via SCART) |
 | DISK SOUND | Sound of a working disk drive: OFF (default), LOW – quiet, HIGH – loud (see section 8) |
+| DISK SPEED | Disk drive speed: 1X (default, like the original), 2X, 3X (see section 8) |
 | EXIT TO NEXT | Back to the ZX Spectrum Next (press ENTER twice) |
 
 ## 7. Joysticks and Mega Drive pads
@@ -415,12 +426,20 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 It applies to drives D1–D4, including XEX programs. A change works at once, without a cold start,
 and does not slow down loading.
 
+### Faster loading (DISK SPEED)
+
+- **1X:** the speed of a real drive and the best compatibility. **2X** and **3X** load roughly two and three times faster.
+- It works with ATR and XEX files, also with the standard Atari OS. Programs with US Doubler support use the higher speed by themselves.
+- Tapes have their own speed setting (the CASSETTE item).
+- Some games with their own loader or copy protection need 1X.
+- A change works at once; it is best made while nothing is loading. The transfer sound has a higher pitch then.
+
 ## 9. Settings
 
 - Settings are saved automatically to `SD:/ATARI/SETUP.CFG` when the menu closes, and restored at the next start.
 - After changing machine settings (e.g. memory, OS, BASIC) the Atari does a cold start when you close the menu.
 - All menu options are saved: machine, memory, OS, BASIC file and on/off, VBXE, POKEY, CPU speed,
-  scanlines, video output, disk sound, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
+  scanlines, video output, disk sound and speed, joysticks, pad mode, DISABLE UP, tape speed, SD card and the last directories.
 - `SETUP.CFG` is a plain text file that can be edited on a PC. After editing, the core rewrites it in its
   own format at the next change (comments are lost).
 
@@ -441,6 +460,7 @@ and does not slow down loading.
 
 - **A new disk does not load:** do a COLD START (the first menu item).
 - **A game does not work with BASIC:** set BASIC to OFF.
+- **A disk game stops while loading:** set DISK SPEED to 1X and do a COLD START.
 - **No picture on a VGA monitor after selecting RGB 15KHZ:** open the menu on the HDMI screen
   (HDMI always works), or write `VIDEO=VGA` in `SETUP.CFG` on a PC.
 - **No disk drive sound:** set DISK SOUND to LOW or HIGH (the default is OFF).

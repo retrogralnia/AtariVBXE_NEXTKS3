@@ -216,6 +216,7 @@ architecture rtl of atari_next_top_issue5 is
   signal snd_l, snd_r : std_logic_vector(15 downto 0);  -- sound of the Atari
   signal mix_l, mix_r : std_logic_vector(15 downto 0);  -- with the sound of the disk drive
   signal drive_wr     : std_logic;
+  signal sio_fast     : std_logic_vector(7 downto 0);
   signal drive_steps  : std_logic_vector(7 downto 0);
   signal drive_rst    : std_logic;
   signal aud_l, aud_r : std_logic_vector(15 downto 0);  -- the same, silent while the menu is open
@@ -397,6 +398,7 @@ begin
       tape_empty_i => tape_empty,
       tape_full_i  => tape_full,
       tape_motor_i => tape_motor,
+      sio_fast_o    => sio_fast,
       drive_wr_o    => drive_wr,
       drive_steps_o => drive_steps
     );
@@ -432,6 +434,7 @@ begin
       joy1_i       => player1.joy,
       joy2_i       => player2.joy,
       pot_lines_i  => pot_lines,
+      sio_fast_i   => sio_fast,
       ps2_clk_i    => ps2_clk_io,
       ps2_dat_i    => ps2_data_io,
       ps2_nav_o    => ps2_nav,

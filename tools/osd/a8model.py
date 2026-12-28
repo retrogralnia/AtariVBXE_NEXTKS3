@@ -61,6 +61,7 @@ class SioHandler:
         self.lost = []
         self.div = self._new_div = 0
         self.receive_div = 0                # measured bit time of the Atari
+        self.atari_div = 93                 # bit time the Atari sends with
         self.command_error = False          # command without exactly five bytes
         self._sending = None                # (cycle of the end, byte)
         self._incoming = deque()            # (cycle, count, byte, end of command)
@@ -112,7 +113,7 @@ class SioHandler:
                 if self.tx or len(self.rx) >= self.DEPTH:
                     self.lost.append(b)
                     continue
-                self.receive_div = 93
+                self.receive_div = self.atari_div
                 self.rx.append((count, b))
                 if end and count != 5:
                     self.command_error = True
@@ -258,6 +259,7 @@ class A8OSD:
         self.nav = self.buttons = self.joy_left = self.joy_right = 0        # inputs
         self.membrane = bytearray(8)
         self.ctrl = 0x02
+        self.sio_fast = 0                        # POKEY divisor for faster disks
         self.drive_log = []                      # drive sound: (cycle, head steps)
         self.ctrl_log = []
         self.cfg = {0x11: 0x01, 0x13: 0x11, 0x14: 0x01, 0x15: 0x00, 0x16: 0x00, 0x17: 0x00}
@@ -362,6 +364,8 @@ class A8OSD:
             self.tape.push(int.from_bytes(self._tape_word, 'little') | value << 24)
         elif r == 0x34:
             self.tape.reset(bool(value & 1))
+        elif r == 0x36:
+            self.sio_fast = value
         elif r == 0x35:
             self.drive_log.append((self.cyc, value))
         elif r == 0x10:

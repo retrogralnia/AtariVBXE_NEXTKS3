@@ -34,10 +34,11 @@ SIOTX   = $D040         ; sio_handler reg 0: transmit (W)
 SIOTS   = $D041         ; reg 1: tx status (R: low = count, $D060 bit1 full, bit0 empty)
 SIORX   = $D042         ; reg 2: fetch received entry (R: low = data, $D060 = command count)
 SIORS   = $D043         ; reg 3: rx status (R: low = count)
-SIODIV  = $D044         ; reg 4: divisor (W)
+SIODIV  = $D044         ; reg 4: divisor (W), measured bit time of the last byte received (R)
 SIOHI   = $D060         ; high byte of the last result
 TAPEW   = $D030         ; cassette word, 4 bytes (31:1 duration in clk_sys cycles, 0 level), $D033 pushes
 DRVSND  = $D035         ; W drive sound: bits 6:0 head steps 0..40, bit 7 back to track 0
+SIOFAST = $D036         ; W POKEY divisor that replaces $28 (19200 baud) on the Atari side, 0 = off
 TAPEC   = $D034         ; W bit0 tape FIFO reset; R bit0 FIFO empty, bit1 full, bit2 motor on
 
 ; ---- memory ----
@@ -51,7 +52,7 @@ TNAME   = $0448         ; 8 bytes name of the cassette
 SBUF    = $0500         ; SIO data frame (up to 257 bytes)
 TAB     = $2200
 MAXF    = 240
-NITEMS  = 22
+NITEMS  = 23
 CFGBUF  = $0800         ; 512 bytes: first sector of SETUP.CFG
 ROMN    = $0A00         ; 3 x 16 bytes: 8.3 name of the ROM file per slot (0 OS XL, 1 OS 800, 2 BASIC), 0 = built-in
 KEYB    = $0A30         ; 16 bytes key of a SETUP.CFG line
@@ -83,6 +84,7 @@ CFDOFF  = $0BE2         ; 2 bytes pointer to the entry in BUF
 cfgfix  = $0BE4         ; 1: SETUP.CFG shorter than 512 bytes, the directory size is set when saving
 TRK     = $0BE5         ; 4 bytes track of the head per drive (drive sound)
 sptrk   = $0BE9         ; sectors per track
+dspd    = $0BEA         ; menu DISK SPEED: 0 = 1X, 1 = 2X, 2 = 3X
 CATPATH = $0C00         ; 4 x 64 bytes path of the list directory ("/ATARI/GAMES", "" = default)
                         ; list key catk: 0 disks, 1 cartridges, 2 cassettes, 3 ROMs (card 1),
                         ; 4..7 the same on card 2
@@ -295,7 +297,11 @@ wrcfg:  LDA cfg0_sh
         STA SPEED
         LDA cart_sh
         STA CART1
+dspwr:  LDX dspd
+        LDA dsdiv,X
+        STA SIOFAST
         RTS
+dsdiv:  .byte 0, 16, 8          ; POKEY divisor per DISK SPEED, also the answer to command $3F
 
 ; cold start: hold the Atari in reset and clear its 64K base RAM, otherwise
 ; AltirraOS finds its power-up bytes ($033D-$033F) and only does a warm start
@@ -617,12 +623,13 @@ sio_cmd:
         AND #$01
         BNE @ld
         RTS                     ; no image: stay silent (timeout on the Atari)
-@ld:    LDA scmd+2
+@ld:    JSR siospd
+        LDA scmd+2
         STA ssec
         LDA scmd+3
         STA ssec+1
         LDA scmd+1
-        AND #$7F                ; bit 7 = high speed variant (not supported here)
+        AND #$7F                ; bit 7 = high speed variant (the speed is measured, see siospd)
         CMP #$52
         JEQ c_read
         CMP #$53
@@ -637,7 +644,39 @@ sio_cmd:
         JEQ c_format
         CMP #$4E
         JEQ c_percom
+        CMP #$3F
+        JEQ c_speed
         LDA #'N'
+        JMP sio_tx
+
+; siospd: answer at the speed of the command. With DISK SPEED 1X always 19200 baud, else the
+; measured bit time decides: 2 * (divisor + 7) - 1 = 93 / 45 / 29
+siospd: LDX #93
+        LDA dspd
+        BEQ @s
+        LDA SIODIV
+        CMP #69
+        BCS @s
+        LDX #45
+        CMP #37
+        BCS @s
+        LDX #29
+@s:     STX SIODIV
+        RTS
+
+; ---- ?: high speed divisor (US Doubler); a drive at 1X does not know the command ----------
+c_speed:LDA dspd
+        BNE @ok
+        LDA #'N'
+        JMP sio_tx
+@ok:    JSR ack
+        JSR cmpl
+        LDA #0
+        STA ssum
+        LDX dspd
+        LDA dsdiv,X
+        JSR txck
+        LDA ssum
         JMP sio_tx
 
 ; sio_tx: send A (waits while the FIFO is full)
@@ -1113,7 +1152,7 @@ menu_do:LDA sel
         STA jvec+1
         JMP (jvec)
 mdo:    .word md_cold, md_file, md_file, md_file, md_file, md_file, md_cas, md_mach, md_os
-        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout, md_dsnd
+        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout, md_dsnd, md_dspd
         .word md_next
 
 ; D1-D4, cartridge: ENTER -> file list (C=1 from browse: XEX / cartridge started, close)
@@ -1278,6 +1317,13 @@ md_dsnd:JSR dsnd
         LDA cfg2_sh
         AND #$3F
         JMP md_c2s
+; DISK SPEED: 0 1X, 1 2X, 2 3X; works at once
+md_dspd:LDA dspd
+        LDX #3
+        JSR stepv
+        STA dspd
+        JSR dspwr
+        JMP md_sv
 ; dsnd: drive sound setting -> A
 dsnd:   LDA cfg2_sh
         ASL A
@@ -1438,7 +1484,7 @@ value:  LDA #12
         STA jvec+1
         JMP (jvec)
 vtab:   .word vl_cold, vl_drv, vl_drv, vl_drv, vl_drv, vl_cart, vl_cas, vl_mach, vl_os
-        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout, vl_dsnd
+        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout, vl_dsnd, vl_dspd
         .word vl_next
 
 vl_cold:LDA #<s_fdd             ; hint: a new floppy boots after the cold start
@@ -1602,6 +1648,11 @@ vl_noup:LDA cfg2_sh
 vl_dsnd:JSR dsnd
         LDX #<s_dsnd
         LDY #>s_dsnd
+        JMP vtabl
+
+vl_dspd:LDA dspd
+        LDX #<s_dspd
+        LDY #>s_dspd
         JMP vtabl
 
 vl_vout:LDA cfg2_sh
@@ -5965,6 +6016,8 @@ keytab: .asc "MACHINE"
         .byte 0
         .asc "DISKSOUND"
         .byte 0
+        .asc "DISKSPEED"
+        .byte 0
         .asc "DIRDISK"
         .byte 0
         .asc "DIRCART"
@@ -5982,9 +6035,9 @@ keytab: .asc "MACHINE"
         .asc "DIRROM2"
         .byte 0, $FF
 keyset: .word k_mach, k_ram, k_os, k_os8, k_basr, k_basic, k_vbxe, k_pokey, k_speed, k_scan, k_vout
-        .word k_joy, k_tape, k_pad, k_noup, k_sdc, k_dsnd, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
+        .word k_joy, k_tape, k_pad, k_noup, k_sdc, k_dsnd, k_dspd, k_d0, k_d1, k_d2, k_d3, k_d4, k_d5, k_d6, k_d7
 keyput: .word w_mach, w_ram, w_os, w_os8, w_basr, w_basic, w_vbxe, w_pokey, w_speed, w_scan, w_vout
-        .word w_joy, w_tape, w_pad, w_noup, w_sdc, w_dsnd, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
+        .word w_joy, w_tape, w_pad, w_noup, w_sdc, w_dsnd, w_dspd, w_d0, w_d1, w_d2, w_d3, w_d4, w_d5, w_d6, w_d7
 
 k_mach: LDA cfg0_sh
         AND #$F7
@@ -6252,6 +6305,14 @@ k_dsnd: LDA cfg2_sh
         ORA #$80
 @s:     STA cfg2_sh
         RTS
+; DISKSPEED=1X / 2X / 3X
+k_dspd: LDA VALB
+        SEC
+        SBC #'1'
+        CMP #3
+        BCS @x
+        STA dspd
+@x:     RTS
 ; VIDEO=VGA / RGB (CFG2 bit 4)
 k_vout: LDA cfg2_sh
         AND #$EF
@@ -6541,6 +6602,12 @@ c_low:  .asc "LOW"
         .byte 0
 c_high: .asc "HIGH"
         .byte 0
+w_dspd: LDA dspd
+        CLC
+        ADC #'1'
+        JSR cput
+        LDA #'X'
+        JMP cput
 w_vout: LDA cfg2_sh
         AND #$10
         BEQ @v
@@ -7195,7 +7262,7 @@ ent_bi: .asc "<BUILT-I"
         .fill 20,0
 
 labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas, l_mach, l_os, l_basic, l_ram
-        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_dsnd, l_next
+        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_dsnd, l_dspd, l_next
 l_mach: .scr "MACHINE"
         .byte $FF
 l_os:   .scr "OS"
@@ -7228,6 +7295,8 @@ l_vout: .scr "VIDEO OUT"
         .byte $FF
 l_dsnd: .scr "DISK SOUND"
         .byte $FF
+l_dspd: .scr "DISK SPEED"
+        .byte $FF
 l_swap: .scr "SWAP JOYS"
         .byte $FF
 l_pad:  .scr "PAD MODE"
@@ -7248,6 +7317,7 @@ s_pad:  .scr "STANDARD    A=UP  C=F2  A=F3  C=F2  C=UP  A=F2  "
 s_sdc:  .scr "1           2           "
 s_vout: .scr "VGA 31KHZ   RGB 15KHZ   "
 s_dsnd: .scr "OFF         LOW         HIGH        "
+s_dspd: .scr "1X          2X          3X          "
 s_ram8: .scr "8K          16K         32K         48K         52K         "
 s_xl:   .scr "XL/XE"
         .byte $FF
