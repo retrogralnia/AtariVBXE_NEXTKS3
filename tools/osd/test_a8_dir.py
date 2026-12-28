@@ -34,11 +34,11 @@ def cfgtext():
 
 def menu(m):
     m.press('f12')
-    m.run_until(lambda: 'SCANLINES' in m.text().upper(), limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper(), limit_frames=3000)
     m.frames(3)
 
 def menu_ready(m):
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
     m.frames(3)
 
 def goto(m, item):
@@ -98,7 +98,7 @@ check('CART.CAR' in rows(m) and 'GAMES/' in rows(m), 'CARTRIDGE: starts in /ATAR
 m.press('break', 2, 3)
 menu_ready(m)
 
-open_list(m, 8, '<BUILT-IN>')              # OS: /ATARI/ROMS
+open_list(m, 14, '<BUILT-IN>')              # OS: /ATARI/ROMS
 check('OSXL.ROM' in rows(m) and 'MORE/' in rows(m), 'OS: starts in /ATARI/ROMS')
 pick(m, 'MORE/')
 m.run_until(lambda: 'OTHER.ROM' in m.text().upper(), limit_frames=3000)
@@ -128,7 +128,7 @@ m.frames(10)
 check('ATARI/' in rows(m), '.. twice: root directory')
 m.press('break', 2, 3)
 menu_ready(m)
-open_list(m, 8, '<BUILT-IN>')
+open_list(m, 14, '<BUILT-IN>')
 check('OTHER.ROM' in rows(m), 'restart: OS list opens in /ATARI/ROMS/MORE')
 m.press('break', 2, 3)
 menu_ready(m)

@@ -28,7 +28,7 @@ m.run_until(lambda: any(not (v & 2) for _, v in m.ctrl_log), limit_frames=900)
 
 def menu():
     m.press('f12')
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
     m.frames(3)
 
 def close():
@@ -61,7 +61,7 @@ def load(item, name, limit=60000):
     for _ in range(abs(i - cur)): m.press('down' if i > cur else 'up', 1, 1)
     m.press('enter', 2, 2)
     m.run_until(lambda: 'TOO LARGE' in m.text().upper() or (m.ctrl & 1 == 0)
-                or ('SCANLINES' in m.text().upper() and 'LOADING' not in m.text().upper()),
+                or ('PAD MODE' in m.text().upper() and 'LOADING' not in m.text().upper()),
                 limit_frames=limit)
     m.frames(5)
     return 'TOO LARGE' in m.text().upper()

@@ -32,11 +32,11 @@ def cfgtext(img):
 
 def menu(m):
     m.press('f12')
-    m.run_until(lambda: 'SCANLINES' in m.text().upper(), limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper(), limit_frames=3000)
     m.frames(3)
 
 def menu_ready(m):
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
     m.frames(3)
 
 def goto(m, item):
@@ -75,17 +75,17 @@ img = make_fat32({'ROMS/MORE/ATARIO~1.ROM|' + LOS: OS, 'ATARIB~1.ROM|' + LBAS: B
                   'X.ATR': bytes(16)}, subdir='ATARI', total_mb=64)
 m = boot(img)
 menu(m)
-open_list(m, 8, '<BUILT-IN>')                      # OS: /ATARI/ROMS
+open_list(m, 14, '<BUILT-IN>')                      # OS: /ATARI/ROMS
 pick(m, 'MORE/')
 m.run_until(lambda: 'ATARI OS V3' in m.text().upper(), limit_frames=3000)
 m.frames(10)
 pick(m, 'ATARI OS V3')
 menu_ready(m)
 check(bytes(m.sram[0x114000:0x118000]) == OS, 'OS file loaded into the XL OS slot')
-goto(m, 9)
+goto(m, 15)
 print(line_of(m, 'OS'))
 check('ATARI OS V3 85.01.03' in m.text().upper(), 'menu: long name of the OS file (20 characters)')
-open_list(m, 9, '<BUILT-IN>')                      # BASIC: list starts in ROMS/MORE (remembered)
+open_list(m, 15, '<BUILT-IN>')                      # BASIC: list starts in ROMS/MORE (remembered)
 pick(m, '../')
 m.run_until(lambda: 'MORE/' in m.text().upper(), limit_frames=3000)
 m.frames(10)
@@ -109,7 +109,7 @@ m = boot(img)
 check(bytes(m.sram[0x114000:0x118000]) == OS, 'restart: OS file from /ATARI/ROMS/MORE')
 check(bytes(m.sram[0x110000:0x112000]) == BAS, 'restart: BASIC file from /ATARI')
 menu(m)
-goto(m, 9)
+goto(m, 15)
 check('ATARI OS V3 85.01.03' in m.text().upper() and 'ATARI BASIC VC' in line_of(m, 'BASIC'),
       'restart: menu shows the long names')
 
@@ -120,7 +120,7 @@ m = boot(img2)
 check(bytes(m.sram[0x114000:0x118000]) != OS and bytes(m.sram[0x110000:0x112000]) == BAS,
       'missing OS file: built-in OS, BASIC file still loaded')
 menu(m)
-goto(m, 9)
+goto(m, 15)
 check('ALTIRRA' in line_of(m, 'OS'), 'menu: OS ALTIRRA')
 
 # old SETUP.CFG without a directory: /ATARI/ROMS, then /ATARI (as before)
@@ -129,7 +129,7 @@ img3 = make_fat32({'SETUP.CFG': b'OS=ATARIO~1.ROM\n', 'ROMS/ATARIO~1.ROM|' + LOS
 m = boot(img3)
 check(bytes(m.sram[0x114000:0x118000]) == OS, 'old entry without directory: found in /ATARI/ROMS')
 menu(m)
-goto(m, 9)
+goto(m, 15)
 check('ATARI OS V3 85.01.03' in m.text().upper(), 'old entry: long name shown')
 
 print('TEST_A8_ROMCFG:', 'PASS' if fails == 0 else f'FAIL ({fails})')

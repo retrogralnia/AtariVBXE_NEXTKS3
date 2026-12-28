@@ -105,16 +105,17 @@ Menu OSD:
 - CASSETTE: ENTER wybiera plik CAS, potem ENTER = boot z kasety (zimny start z START+SPACE, bez BASIC-a),
   BREAK = tylko włóż kasetę (do `CLOAD` / `RUN "C:"`); ponowny wybór pliku przewija taśmę;
   LEFT/RIGHT = prędkość taśmy 1X/2X/4X;
-- MACHINE: XL/XE lub 400/800 (zmiana ustawia domyślną pamięć: 128K lub 48K);
-- OS: ENTER wybiera plik systemu z `SD:/ATARI/ROMS` dla wybranej maszyny (XL/XE: 16 KB, 400/800: 10 KB);
-  `<BUILT-IN>` przywraca wbudowany AltirraOS;
-- BASIC (tylko XL/XE): LEFT/RIGHT włącza lub wyłącza, ENTER wybiera plik BASIC-a (8 KB) albo `<BUILT-IN>`;
-- MEMORY: rozmiar pamięci (XL/XE: 64K–1088K, 400/800: 8K–52K);
-- VBXE: wyłączone / $D640 / $D740;
-- POKEY: mono / stereo;
-- CPU SPEED: 1×–16×;
-- SCANLINES;
-- SWAP JOYS;
+- SD CARD: 1 / 2 – karta, z której czytane są wszystkie listy plików (dyskietki/XEX, kartridże,
+  kasety, OS/BASIC) (karta 1 = CS0 = gniazdo zewnętrzne, karta 2 = CS1 = karta wewnętrzna KS3;
+  gdy wybranej karty nie ma, używana jest druga). Każda karta pamięta swoje katalogi list.
+  Plik OS/BASIC pamięta swoją kartę (`OS=2:/ATARI/ROMS/...`) i przy starcie jest z niej ładowany.
+  `SETUP.CFG` jest zawsze na karcie znalezionej przy starcie (zwykle 1);
+  wybór zapisywany jako `SDCARD=1/2`;
+- DISK SPEED: 1X / 2X / 3X – prędkość stacji D1–D4 (19200 / 39000 / 59000 bodów; domyślnie 1X, zapis `DISKSPEED=1X/2X/3X`,
+  rejestr `$D036`). Gdy program ustawi standardowy dzielnik $28, POKEY używa 16 albo 8, więc przyspiesza także zwykły OS.
+  Przy 2X i 3X stacja odpowiada też na komendę `$3F` (US Doubler) i nadaje z prędkością, z jaką przyszła komenda;
+- DISK SOUND: OFF / LOW / HIGH – syntezowany dźwięk stacji (kroki głowicy, stuknięcia przy powrocie na ścieżkę 0) przy dostępie do D1–D4
+  (domyślnie OFF; zapis `DISKSOUND=OFF/LOW/HIGH`, bity 7:6 CFG2);
 - PAD MODE (pady Mega Drive, B = Fire 1 zawsze): STANDARD (A i C nieużywane),
   A=UP C=F2 (A = kierunek w górę, C = Fire 2), A=F3 C=F2 (A = Fire 3, C = Fire 2),
   C=UP A=F2 (C = kierunek w górę, A = Fire 2); zapis `PADMODE=STD/UP/FIRE3/CUP`;
@@ -122,17 +123,16 @@ Menu OSD:
   a w trybie C=UP – kierunek w górę;
 - DISABLE UP: ON = w trybach A=UP i C=UP krzyżak pada nie daje kierunku w górę, tylko przycisk (domyślnie OFF;
   zapis `DISABLEUP=ON/OFF`, bit 5 CFG2);
-- SD CARD: 1 / 2 – karta, z której czytane są wszystkie listy plików (dyskietki/XEX, kartridże,
-  kasety, OS/BASIC) (karta 1 = CS0 = gniazdo zewnętrzne, karta 2 = CS1 = karta wewnętrzna KS3;
-  gdy wybranej karty nie ma, używana jest druga). Każda karta pamięta swoje katalogi list.
-  Plik OS/BASIC pamięta swoją kartę (`OS=2:/ATARI/ROMS/...`) i przy starcie jest z niej ładowany.
-  `SETUP.CFG` jest zawsze na karcie znalezionej przy starcie (zwykle 1);
-  wybór zapisywany jako `SDCARD=1/2`;
-- DISK SOUND: OFF / LOW / HIGH – syntezowany dźwięk stacji (kroki głowicy, stuknięcia przy powrocie na ścieżkę 0) przy dostępie do D1–D4
-  (domyślnie OFF; zapis `DISKSOUND=OFF/LOW/HIGH`, bity 7:6 CFG2);
-- DISK SPEED: 1X / 2X / 3X – prędkość stacji D1–D4 (19200 / 39000 / 59000 bodów; domyślnie 1X, zapis `DISKSPEED=1X/2X/3X`,
-  rejestr `$D036`). Gdy program ustawi standardowy dzielnik $28, POKEY używa 16 albo 8, więc przyspiesza także zwykły OS.
-  Przy 2X i 3X stacja odpowiada też na komendę `$3F` (US Doubler) i nadaje z prędkością, z jaką przyszła komenda;
+- SWAP JOYS;
+- MACHINE: XL/XE lub 400/800 (zmiana ustawia domyślną pamięć: 128K lub 48K);
+- OS: ENTER wybiera plik systemu z `SD:/ATARI/ROMS` dla wybranej maszyny (XL/XE: 16 KB, 400/800: 10 KB);
+  `<BUILT-IN>` przywraca wbudowany AltirraOS;
+- BASIC (tylko XL/XE): LEFT/RIGHT włącza lub wyłącza, ENTER wybiera plik BASIC-a (8 KB) albo `<BUILT-IN>`;
+- MEMORY: rozmiar pamięci (XL/XE: 64K–1088K, 400/800: 8K–52K);
+- CPU SPEED: 1×–16×;
+- VBXE: wyłączone / $D640 / $D740;
+- POKEY: mono / stereo;
+- SCANLINES;
 - VIDEO OUT: złącze VGA – VGA 31KHZ (720×576, 50 Hz, jak HDMI) albo RGB 15KHZ (telewizyjne RGB,
   15,6 kHz / 50 Hz, 312 linii jak w Atari; na pinie HSYNC synchronizacja kompozytowa, na pinie VSYNC
   synchronizacja pionowa, poziomy RGB 0,7 V). Kabel VGA→SCART musi sam dać napięcie przełączające

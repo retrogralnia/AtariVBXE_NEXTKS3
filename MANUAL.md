@@ -125,21 +125,21 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 | D1 – D4 | Stacje dyskietek: wybór pliku ATR lub XEX |
 | CARTRIDGE | Wybór kartridża (CAR, ROM, BIN) |
 | CASSETTE | Wybór kasety CAS; LEFT/RIGHT: prędkość taśmy 1X / 2X / 4X |
+| SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
+| DISK SPEED | Prędkość stacji dysków: 1X (domyślnie, jak oryginał), 2X, 3X (patrz punkt 8) |
+| DISK SOUND | Dźwięk pracującej stacji dysków: OFF (domyślnie), LOW – cichy, HIGH – głośny (patrz punkt 8) |
+| PAD MODE | Przyciski pada Mega Drive (patrz punkt 7) |
+| DISABLE UP | ON: krzyżak pada nie daje kierunku w górę, gdy w górę jest na A lub C (patrz punkt 7) |
+| SWAP JOYS | Zamiana portów joysticków 1 ↔ 2 |
 | MACHINE | XL/XE albo 400/800 |
 | OS | System Atari: wbudowany (Altirra) albo plik z `SD:/ATARI/ROMS` |
 | BASIC | BASIC włączony lub wyłączony (tylko XL/XE); ENTER: wybór pliku BASIC-a |
 | MEMORY | Rozmiar pamięci (XL/XE 64K–1088K, 400/800 8K–52K) |
+| CPU SPEED | Prędkość procesora 1× – 16× |
 | VBXE | Karta graficzna VBXE: wyłączona / $D640 / $D740 |
 | POKEY | Dźwięk mono albo stereo |
-| CPU SPEED | Prędkość procesora 1× – 16× |
 | SCANLINES | Efekt linii jak na telewizorze kineskopowym |
-| SWAP JOYS | Zamiana portów joysticków 1 ↔ 2 |
-| PAD MODE | Przyciski pada Mega Drive (patrz punkt 7) |
-| DISABLE UP | ON: krzyżak pada nie daje kierunku w górę, gdy w górę jest na A lub C (patrz punkt 7) |
-| SD CARD | Karta, z której czytane są pliki: 1 (gniazdo zewnętrzne) albo 2 (karta wewnętrzna) |
 | VIDEO OUT | Złącze VGA: VGA 31KHZ (monitor) albo RGB 15KHZ (telewizor przez SCART) |
-| DISK SOUND | Dźwięk pracującej stacji dysków: OFF (domyślnie), LOW – cichy, HIGH – głośny (patrz punkt 8) |
-| DISK SPEED | Prędkość stacji dysków: 1X (domyślnie, jak oryginał), 2X, 3X (patrz punkt 8) |
 | EXIT TO NEXT | Powrót do ZX Spectrum Next (ENTER dwa razy) |
 
 ## 7. Joysticki i pady Mega Drive
@@ -365,21 +365,21 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
 | D1 – D4 | Disk drives: choose an ATR or XEX file |
 | CARTRIDGE | Choose a cartridge (CAR, ROM, BIN) |
 | CASSETTE | Choose a CAS tape; LEFT/RIGHT: tape speed 1X / 2X / 4X |
+| SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
+| DISK SPEED | Disk drive speed: 1X (default, like the original), 2X, 3X (see section 8) |
+| DISK SOUND | Sound of a working disk drive: OFF (default), LOW – quiet, HIGH – loud (see section 8) |
+| PAD MODE | Mega Drive pad buttons (see section 7) |
+| DISABLE UP | ON: the direction pad gives no up while A or C is up (see section 7) |
+| SWAP JOYS | Swap joystick ports 1 ↔ 2 |
 | MACHINE | XL/XE or 400/800 |
 | OS | Atari operating system: built-in (Altirra) or a file from `SD:/ATARI/ROMS` |
 | BASIC | BASIC on or off (XL/XE only); ENTER: choose a BASIC file |
 | MEMORY | Memory size (XL/XE 64K–1088K, 400/800 8K–52K) |
+| CPU SPEED | CPU speed 1× – 16× |
 | VBXE | VBXE graphics card: off / $D640 / $D740 |
 | POKEY | Mono or stereo sound |
-| CPU SPEED | CPU speed 1× – 16× |
 | SCANLINES | CRT-style scanline effect |
-| SWAP JOYS | Swap joystick ports 1 ↔ 2 |
-| PAD MODE | Mega Drive pad buttons (see section 7) |
-| DISABLE UP | ON: the direction pad gives no up while A or C is up (see section 7) |
-| SD CARD | Card to read files from: 1 (external slot) or 2 (internal card) |
 | VIDEO OUT | VGA connector: VGA 31KHZ (monitor) or RGB 15KHZ (TV via SCART) |
-| DISK SOUND | Sound of a working disk drive: OFF (default), LOW – quiet, HIGH – loud (see section 8) |
-| DISK SPEED | Disk drive speed: 1X (default, like the original), 2X, 3X (see section 8) |
 | EXIT TO NEXT | Back to the ZX Spectrum Next (press ENTER twice) |
 
 ## 7. Joysticks and Mega Drive pads

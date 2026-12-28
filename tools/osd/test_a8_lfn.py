@@ -53,7 +53,7 @@ t = m.text().split('\n')
 r = [i for i, l in enumerate(t) if l.strip().upper().startswith('LONG NAME')][0]
 _move_to(m, r)
 m.press('enter', 2, 2)
-m.run_until(lambda: 'SCANLINES' in m.text().upper(), limit_frames=3000)
+m.run_until(lambda: 'PAD MODE' in m.text().upper(), limit_frames=3000)
 m.frames(5)
 check(m.sram[0x300000:0x300000 + 16 + 4 * 128] == atr(4), 'long-named ATR loaded into D1')
 check('LONG NAM' in m.text().split('\n')[2].upper(), 'menu D1: start of the long name')

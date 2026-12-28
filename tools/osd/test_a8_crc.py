@@ -29,11 +29,11 @@ def boot():
 
 def menu(m):
     m.press('f12')
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
     m.frames(3)
 
 def menu_ready(m):
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() and m.ctrl & 1, limit_frames=3000)
     m.frames(3)
 
 def goto(m, item):
@@ -65,7 +65,7 @@ def pick(m, name):
 
 def change_and_close(m):
     """SCANLINES RIGHT (a saved setting), menu closed -> SETUP.CFG would be written"""
-    goto(m, 14)
+    goto(m, 20)
     m.press('right', 2, 3)
     m.frames(5)
     m.press('f12')
@@ -109,7 +109,7 @@ m.press('enter', 2, 3)
 m.frames(10)
 d.corrupt = set()
 for _ in range(3):
-    if 'SCANLINES' in m.text().upper(): break
+    if 'PAD MODE' in m.text().upper(): break
     m.press('break', 2, 3)
     m.frames(20)
 menu_ready(m)

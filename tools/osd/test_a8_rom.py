@@ -37,11 +37,18 @@ def cur_row(m):
         if r >= 1 and any(c.islower() for c in line): return r
     return -1
 
-def goto(m, row):
+def goto(m, item):
+    """cursor to menu item (0 = COLD START) by the shorter way, so that the menu scrolls as little as possible"""
     for _ in range(80):
-        if cur_row(m) == row: return True
-        m.press('down', 1, 1)
+        d = item - m.ram[m.symbol('sel')]
+        if d == 0: return True
+        m.press('down' if d > 0 else 'up', 1, 1)
     return False
+
+def item(m, n):
+    """text of menu item n, which must be on the screen"""
+    r = n + 1 - m.ram[m.symbol('mtop')]
+    return m.text().upper().split('\n')[r] if 1 <= r <= 15 else 'NOT VISIBLE'
 
 def _cur_list_row(m):
     for r, l in enumerate(m.text().split('\n')):
@@ -63,7 +70,7 @@ def pick(m, name):
     return False
 
 def menu_ready(m):
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() or 'EXIT TO NEXT' in m.text().upper(), limit_frames=3000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() or 'EXIT TO NEXT' in m.text().upper(), limit_frames=3000)
     m.frames(3)
 
 def wait_list(m):
@@ -87,10 +94,11 @@ if txt:
 # ---- menu: OS file in XL mode ------------------------------------------------------------
 m.press('f12')
 menu_ready(m)
-check('MACHINE' in row(m, 8) and 'XL/XE' in row(m, 8), 'menu: MACHINE XL/XE')
-check('OS' in row(m, 9) and 'ALTIRRA' in row(m, 9), 'menu: OS ALTIRRA')
-check('BASIC' in row(m, 10) and 'ON' in row(m, 10) and 'ALTIRRA' in row(m, 10), 'menu: BASIC ON ALTIRRA')
-goto(m, 9)
+goto(m, 16)                                # MACHINE to MEMORY on one screen
+check('MACHINE' in item(m, 13) and 'XL/XE' in item(m, 13), 'menu: MACHINE XL/XE')
+check('OS' in item(m, 14) and 'ALTIRRA' in item(m, 14), 'menu: OS ALTIRRA')
+check('BASIC' in item(m, 15) and 'ON' in item(m, 15) and 'ALTIRRA' in item(m, 15), 'menu: BASIC ON ALTIRRA')
+goto(m, 14)
 m.press('enter', 2, 3)
 wait_list(m)
 check('OSXL.ROM' in m.text() and 'BAD.BIN' in m.text() and 'GAME.ATR' not in m.text(),
@@ -101,49 +109,49 @@ check(True, 'OS 10K in XL mode: WRONG ROM SIZE')
 m.press('enter', 2, 3)
 menu_ready(m)
 check(m.sram[0x114000:0x118000] == m.boot[0:0x4000], 'wrong size: XL OS unchanged')
-goto(m, 9)
+goto(m, 14)
 m.press('enter', 2, 3)
 wait_list(m)
 pick(m, 'OSXL.ROM')
 menu_ready(m)
 check(m.sram[0x114000:0x118000] == OSXL, 'OSXL.ROM in SRAM $114000')
-check('OSXL' in row(m, 9), 'menu: OS shows OSXL')
+check('OSXL' in item(m, 14), 'menu: OS shows OSXL')
 
 # ---- BASIC file -------------------------------------------------------------------------
-goto(m, 10)
+goto(m, 15)
 m.press('enter', 2, 3)
 wait_list(m)
 pick(m, 'BASC.ROM')
 menu_ready(m)
 check(m.sram[0x110000:0x112000] == BASC, 'BASC.ROM in SRAM $110000')
-check('BASC' in row(m, 10) and 'ON' in row(m, 10), 'menu: BASIC ON BASC')
+check('BASC' in item(m, 15) and 'ON' in item(m, 15), 'menu: BASIC ON BASC')
 m.press('right', 1, 3)
-check('OFF' in row(m, 10), 'BASIC RIGHT: OFF')
+check('OFF' in item(m, 15), 'BASIC RIGHT: OFF')
 m.press('left', 1, 3)
-check('ON ' in row(m, 10), 'BASIC LEFT: ON again')
+check('ON ' in item(m, 15), 'BASIC LEFT: ON again')
 
 # ---- machine 400/800 ----------------------------------------------------------------------
-goto(m, 8)
+goto(m, 13)
 m.press('right', 1, 3)
-check('400/800' in row(m, 8), 'MACHINE RIGHT: 400/800')
-check('48K' in row(m, 11), 'MEMORY: 48K default for 400/800')
-check('XL/XE ONLY' in row(m, 10), 'BASIC: XL/XE ONLY in 400/800 mode')
-check('ALTIRRA' in row(m, 9), 'OS (400/800 slot): ALTIRRA')
-goto(m, 11)
+check('400/800' in item(m, 13), 'MACHINE RIGHT: 400/800')
+check('48K' in item(m, 16), 'MEMORY: 48K default for 400/800')
+check('XL/XE ONLY' in item(m, 15), 'BASIC: XL/XE ONLY in 400/800 mode')
+check('ALTIRRA' in item(m, 14), 'OS (400/800 slot): ALTIRRA')
+goto(m, 16)
 m.press('right', 1, 3)
-check('52K' in row(m, 11), 'MEMORY RIGHT: 52K')
+check('52K' in item(m, 16), 'MEMORY RIGHT: 52K')
 m.press('right', 1, 3)
-check('8K' in row(m, 11) and '48K' not in row(m, 11), 'MEMORY RIGHT: wraps to 8K')
+check('8K' in item(m, 16) and '48K' not in item(m, 16), 'MEMORY RIGHT: wraps to 8K')
 m.press('left', 1, 3)
 m.press('left', 1, 3)
-check('48K' in row(m, 11), 'MEMORY LEFT LEFT: 48K')
-goto(m, 9)
+check('48K' in item(m, 16), 'MEMORY LEFT LEFT: 48K')
+goto(m, 14)
 m.press('enter', 2, 3)
 wait_list(m)
 pick(m, 'OSB.ROM')
 menu_ready(m)
 check(m.sram[0x119800:0x11C000] == OSB, 'OSB.ROM (10K) in SRAM $119800')
-check('OSB' in row(m, 9), 'menu: OS shows OSB')
+check('OSB' in item(m, 14), 'menu: OS shows OSB')
 
 # ---- scrolling: last items ------------------------------------------------------------------
 for _ in range(30):
@@ -180,16 +188,17 @@ check(m.sram[0x114000:0x118000] == OSXL and m.sram[0x119800:0x11C000] == OSB and
 # ---- built-in again -------------------------------------------------------------------------
 m.press('f12')
 menu_ready(m)
-check('OSB' in row(m, 9), 'restart: menu shows OSB')
-goto(m, 9)
+goto(m, 16)
+check('OSB' in item(m, 14), 'restart: menu shows OSB')
+goto(m, 14)
 m.press('enter', 2, 3)
 wait_list(m)
 pick(m, '<BUILT-IN>')
 menu_ready(m)
-check(m.sram[0x119800:0x11C000] == m.boot[0x6000:0x8800] and 'ALTIRRA' in row(m, 9), '<BUILT-IN>: AltirraOS 400/800 again')
-goto(m, 8)
+check(m.sram[0x119800:0x11C000] == m.boot[0x6000:0x8800] and 'ALTIRRA' in item(m, 14), '<BUILT-IN>: AltirraOS 400/800 again')
+goto(m, 13)
 m.press('left', 1, 3)
-check('XL/XE' in row(m, 8) and '128K' in row(m, 11), 'MACHINE back to XL/XE, 128K')
+check('XL/XE' in item(m, 13) and '128K' in item(m, 16), 'MACHINE back to XL/XE, 128K')
 m.press('f12')
 m.run_until(lambda: m.ctrl & 0x23 == 0, limit_frames=600)
 txt, f, e = cfgtext(img)
@@ -209,7 +218,7 @@ check(m.sram[0x114000:0x118000] == OSXL, 'hand-written: OS file loaded')
 check(m.sram[0x110000:0x112000] == m.boot[0x4000:0x6000] and m.ram[0x0A20] == 0, 'missing BASIC file: built-in BASIC')
 m.press('f12')
 menu_ready(m)
-goto(m, 12)
+goto(m, 18)
 m.press('right', 1, 3)
 m.press('f12')
 m.run_until(lambda: m.ctrl & 0x23 == 0, limit_frames=600)

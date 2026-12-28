@@ -1151,9 +1151,9 @@ menu_do:LDA sel
         LDA mdo+1,X
         STA jvec+1
         JMP (jvec)
-mdo:    .word md_cold, md_file, md_file, md_file, md_file, md_file, md_cas, md_mach, md_os
-        .word md_bas, md_ram, md_vbxe, md_ster, md_spd, md_scan, md_joy, md_pad, md_noup, md_sd, md_vout, md_dsnd, md_dspd
-        .word md_next
+mdo:    .word md_cold, md_file, md_file, md_file, md_file, md_file, md_cas
+        .word md_sd, md_dspd, md_dsnd, md_pad, md_noup, md_joy, md_mach, md_os
+        .word md_bas, md_ram, md_spd, md_vbxe, md_ster, md_scan, md_vout, md_next
 
 ; D1-D4, cartridge: ENTER -> file list (C=1 from browse: XEX / cartridge started, close)
 md_file:LDX tmp
@@ -1483,9 +1483,9 @@ value:  LDA #12
         LDA vtab+1,X
         STA jvec+1
         JMP (jvec)
-vtab:   .word vl_cold, vl_drv, vl_drv, vl_drv, vl_drv, vl_cart, vl_cas, vl_mach, vl_os
-        .word vl_bas, vl_ram, vl_vbxe, vl_ster, vl_spd, vl_scan, vl_joy, vl_pad, vl_noup, vl_sd, vl_vout, vl_dsnd, vl_dspd
-        .word vl_next
+vtab:   .word vl_cold, vl_drv, vl_drv, vl_drv, vl_drv, vl_cart, vl_cas
+        .word vl_sd, vl_dspd, vl_dsnd, vl_pad, vl_noup, vl_joy, vl_mach, vl_os
+        .word vl_bas, vl_ram, vl_spd, vl_vbxe, vl_ster, vl_scan, vl_vout, vl_next
 
 vl_cold:LDA #<s_fdd             ; hint: a new floppy boots after the cold start
         LDX #>s_fdd
@@ -7261,8 +7261,9 @@ ent_bi: .asc "<BUILT-I"
         .byte $FF
         .fill 20,0
 
-labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas, l_mach, l_os, l_basic, l_ram
-        .word l_vbxe, l_stereo, l_speed, l_scan, l_swap, l_pad, l_noup, l_sd, l_vout, l_dsnd, l_dspd, l_next
+labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas
+        .word l_sd, l_dspd, l_dsnd, l_pad, l_noup, l_swap, l_mach, l_os
+        .word l_basic, l_ram, l_speed, l_vbxe, l_stereo, l_scan, l_vout, l_next
 l_mach: .scr "MACHINE"
         .byte $FF
 l_os:   .scr "OS"

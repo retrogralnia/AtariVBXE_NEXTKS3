@@ -269,7 +269,7 @@ def change(m):
     """SCANLINES changed, menu closed: SETUP.CFG is written"""
     m.press('f12', 3, 5)
     for _ in range(40):
-        if var(m, 'sel') == 14: break
+        if var(m, 'sel') == 20: break
         m.press('down', 1, 2)
     m.press('right', 1, 3)
     m.press('f12', 3, 5)
@@ -390,7 +390,7 @@ def load(m, name, data, text):
         if lines and lines[0].strip().upper() == name: break
         m.press('down', 1, 3)
     m.press('enter', 2, 1)
-    m.run_until(lambda: 'SCANLINES' in m.text().upper() or 'ERROR' in m.text().upper(), limit_frames=20000)
+    m.run_until(lambda: 'PAD MODE' in m.text().upper() or 'ERROR' in m.text().upper(), limit_frames=20000)
     check(bytes(m.sram[0x300000:0x300000 + len(data)]) == data, text)
     m.press('f12', 3, 5)
     m.run_until(lambda: not m.ctrl & 1, limit_frames=3000)
@@ -486,7 +486,7 @@ def test_input():
         m.press(key, 2, 2)
         pos += step
         check(var(m, 'sel') == pos, f'key {key}')
-    for _ in range(12): m.press('DOWN', 2, 2)           # item 13: CPU speed
+    for _ in range(16): m.press('DOWN', 2, 2)           # item 17: CPU speed
     for key, value in (('8', 2), ('RIGHT', 4), ('joy right', 8), ('right', 16), ('5', 8), ('LEFT', 4), ('joy left', 2), ('left', 1)):
         m.press(key, 2, 2)
         check(m.cfg[0x14] == value, f'key {key}')
