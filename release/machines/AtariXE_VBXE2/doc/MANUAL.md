@@ -210,7 +210,7 @@ i nie spowalnia wczytywania.
 
 | Plik | Gdzie | Ograniczenia |
 |------|-------|--------------|
-| `.ATR` | D1 – D4 | 192 KB na stację. Większy obraz (do 768 KB w D1) zajmuje też kolejne stacje i wysuwa ich dyskietki |
+| `.ATR` | D1 – D4 | 192 KB na stację. Większy obraz zajmuje też kolejne stacje i wysuwa ich dyskietki. D1 przyjmuje obraz do 2 MB; powyżej 768 KB wysuwany jest też kartridż i kaseta, a włożenie ich później wysuwa obraz z D1 |
 | `.XEX` | D1 – D4 | Do ok. 767 KB w D1, 575 KB w D2, 383 KB w D3, 191 KB w D4 |
 | `.CAR`, `.ROM`, `.BIN` | CARTRIDGE | Pliki CAR z nagłówkiem i surowe obrazy (8 KB, 16 KB i inne rozmiary) |
 | `.CAS` | CASSETTE | Do 256 KB; kasety turbo nie są obsługiwane |
@@ -453,7 +453,7 @@ and does not slow down loading.
 
 | File | Where | Limits |
 |------|-------|--------|
-| `.ATR` | D1 – D4 | 192 KB per drive. A larger image (up to 768 KB in D1) also takes the next drives and ejects their disks |
+| `.ATR` | D1 – D4 | 192 KB per drive. A larger image also takes the next drives and ejects their disks. D1 takes an image of up to 2 MB; above 768 KB the cartridge and the cassette are ejected too, and inserting one of them later ejects the image from D1 |
 | `.XEX` | D1 – D4 | Up to about 767 KB in D1, 575 KB in D2, 383 KB in D3, 191 KB in D4 |
 | `.CAR`, `.ROM`, `.BIN` | CARTRIDGE | CAR files with a header and raw images (8 KB, 16 KB and other sizes) |
 | `.CAS` | CASSETTE | Up to 256 KB; turbo tapes are not supported |

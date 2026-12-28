@@ -1,5 +1,5 @@
 """Firmware test: disk images larger than one 192K SRAM slot use the slots of the
-following drives (XEX up to 768K - 400 in D1), those drives are ejected; loading a
+following drives (up to 768K in D1; more: test_a8_huge.py), those drives are ejected; loading a
 drive whose slot is used by a big image ejects that image."""
 import os, sys, random
 here = os.path.dirname(os.path.abspath(__file__))
@@ -18,7 +18,7 @@ def atr(n, fill):
 
 rnd = random.Random(7)
 BIG = bytes(rnd.randrange(256) for _ in range(730000))
-HUGE = bytes(800000)
+HUGE = bytes((2 << 20) - 399)              # with header and loader 1 byte more than 2 MB
 DSDD = atr(2880, 0x5A)                      # 360K
 D4BIG = atr(1600, 0x33)                     # 200K: more than one slot
 img = make_fat32({'BIG.XEX': BIG, 'HUGE.XEX': HUGE, 'SMALL.ATR': atr(8, 0x11),
@@ -105,7 +105,7 @@ check(drv(2) & 1 == 1 and drv(2, 12) == 2, 'D3 uses 2 slots')
 check(drv(0) & 1 == 0, 'D1 (big XEX) ejected, D3 overwrote its slot')
 check(bytes(m.sram[0x360000:0x360000 + len(DSDD)]) == DSDD, '360K ATR in SRAM')
 menu() if not m.ctrl & 1 else None
-check(load(1, 'HUGE.XEX'), 'XEX 800000 bytes: FILE TOO LARGE')
+check(load(1, 'HUGE.XEX'), 'XEX of more than 2 MB: FILE TOO LARGE')
 m.press('enter', 2, 5)
 m.frames(20)
 if not m.ctrl & 1: menu()

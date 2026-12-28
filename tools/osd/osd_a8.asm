@@ -46,7 +46,9 @@ SCR     = $1000
 BUF     = $0200
 DRV     = $0400         ; 4 x 16 bytes: 0 flags (bit0 loaded), 1 sector size (0 = 128, 1 = 256),
                         ; 2/3 sectors, 4..11 name (screen codes), 12 SRAM slots used (image > 192K:
-                        ; drive d uses slots d, d+1, ...; the drives behind it are ejected)
+                        ; drive d uses slots d, d+1, ...; the drives behind it are ejected),
+                        ; 13 start of the image in the SRAM (bits 21:16) if it is not the slot of the drive:
+                        ; $20 = D1 with more than 768K, over the cartridge, all slots and the tape
 CNAME   = $0440         ; 8 bytes name of the cartridge
 TNAME   = $0448         ; 8 bytes name of the cassette
 SBUF    = $0500         ; SIO data frame (up to 257 bytes)
@@ -86,6 +88,7 @@ TRK     = $0BE5         ; 4 bytes track of the head per drive (drive sound)
 sptrk   = $0BE9         ; sectors per track
 dspd    = $0BEA         ; menu DISK SPEED: 0 = 1X, 1 = 2X, 2 = 3X
 sdiv    = $0BEB         ; divisor in SIODIV
+barl    = $0BEC         ; progress bar: sectors per block
 CATPATH = $0C00         ; 4 x 64 bytes path of the list directory ("/ATARI/GAMES", "" = default)
                         ; list key catk: 0 disks, 1 cartridges, 2 cassettes, 3 ROMs (card 1),
                         ; 4..7 the same on card 2
@@ -783,11 +786,14 @@ secaddr:LDA ssec
         INC sa0+1
         BNE @base
         INC sa0+2
-@base:  LDA sdrv                ; + $30 + 3 * drive (bits 21:16)
+@base:  LDY #13                 ; + start of the image: $30 + 3 * drive (bits 21:16)
+        LDA (sdp),Y
+        BNE @big
+        LDA sdrv
         ASL A
         ADC sdrv
         ADC #$30
-        CLC
+@big:   CLC
         ADC sa0+2
         STA sa0+2
         LDY sa0
@@ -799,26 +805,34 @@ secaddr:LDA ssec
         RTS
 
 ; drvsnd: drive sound for sector ssec of drive sdrv: head steps from the last track.
-; Track = (ssec - 1) / 18, 26 sectors per track with 1040 sectors. About 0.1 ms; the SRAM
-; address set by secaddr stays valid
-drvsnd: LDX #18
-        LDY #2
-        LDA (sdp),Y
-        CMP #<1040
-        BNE @18
-        INY
-        LDA (sdp),Y
-        CMP #>1040
-        BNE @18
-        LDX #26
-@18:    STX sptrk
-        SEC
+; Track = (ssec - 1) / 18, 26 sectors per track with 1040 sectors; other images from 1024
+; sectors on are scaled down (0..56). About 0.1 ms; the SRAM address set by secaddr stays valid
+drvsnd: SEC
         LDA ssec
         SBC #1
         STA tmp
         LDA ssec+1
         SBC #0
         STA tmp2
+        LDY #3
+        LDA (sdp),Y
+        STA sptrk
+        CMP #>1040
+        BNE @sc
+        LDX #26
+        DEY
+        LDA (sdp),Y
+        CMP #<1040
+        BEQ @18
+        LDA sptrk
+@sc:    LDX #18
+@hv:    CMP #4
+        BCC @18
+        LSR tmp2
+        ROR tmp
+        LSR A
+        BPL @hv
+@18:    STX sptrk
         LDA #0                  ; remainder
         LDX #16
 @d:     ASL tmp
@@ -910,20 +924,14 @@ txck:   PHA
 ; ---- N: read PERCOM block -----------------------------------------------------------
 c_percom:
         JSR ack
-        JSR cmpl
-        LDA #0
-        STA ssum
-        LDA #40                 ; tracks
-        JSR txck
-        LDA #0                  ; step rate
-        JSR txck
-        LDY #3                  ; sectors per track = sectors / 40 (approx.: 18, 26, ...)
+        LDY #3                  ; sectors per track = sectors / 40 (approx.: 18, 26, ...), 16 bits
         LDA (sdp),Y
         STA tmp2
         DEY
         LDA (sdp),Y
         STA tmp
         LDX #0
+        LDY #0
 @dv:    LDA tmp
         SEC
         SBC #40
@@ -933,10 +941,21 @@ c_percom:
         STA tmp2
         BCC @dd
         INX
-        JMP @dv
-@dd:    LDA #0
+        BNE @dv
+        INY
+        BNE @dv
+@dd:    STX tmp
+        STY tmp2
+        JSR cmpl
+        LDA #0
+        STA ssum
+        LDA #40                 ; tracks
         JSR txck
-        TXA
+        LDA #0                  ; step rate
+        JSR txck
+        LDA tmp2
+        JSR txck
+        LDA tmp
         JSR txck
         LDA #0                  ; sides - 1
         JSR txck
@@ -4501,8 +4520,16 @@ getb:   LDA left
 copyrest:
         LDA #1
         STA bar
-        LDA #16
-        STA barn
+        LDX #16                 ; a block for 8 KB, 32 KB from 256K on, 64 KB from 1 MB on
+        LDA fsize+2
+        CMP #4
+        BCC @bl
+        LDX #64
+        CMP #$10
+        BCC @bl
+        LDX #128
+@bl:    STX barl
+        STX barn
 @sect:  LDA bpos                ; at the start of a sector and more than 512 bytes left?
         BNE @bytes
         LDA bpos+1
@@ -4547,11 +4574,11 @@ copyrest:
         CLC
 @x:     RTS
 
-; progress: one more block in row 8 for every 16 sectors (8 KB), columns 1-30
+; progress: one more block in row 8 for every barl sectors, columns 1-30
 progress:
         DEC barn
         BNE @x
-        LDA #16
+        LDA barl
         STA barn
         LDX bar
         CPX #31
@@ -4570,7 +4597,7 @@ loadatr:JSR sopen
         LDA (ptr),Y
         CMP #'X'
         JEQ loadxex
-        LDX #2                  ; image = the ATR file; fits into slots ftype..3?
+        LDX #2                  ; image = the ATR file; does it fit?
 @sz:    LDA fsize,X
         STA SPAN,X
         DEX
@@ -4603,14 +4630,7 @@ loadatr:JSR sopen
         LDX #<m_load
         LDY #>m_load
         JSR prints
-        JSR dclr
-        LDA ftype               ; SRAM slot
-        ASL A
-        ADC ftype
-        ADC #$30
-        LDX #0
-        LDY #0
-        JSR setsa
+        JSR dprep
         JSR copyrest
         JCS ld_rderr
         ; drive table
@@ -4668,8 +4688,7 @@ loadatr:JSR sopen
         ADC #0
         STA DRV+3,X
 ; name of the file fsel + "loaded" flag into the drive table entry ftype
-ld_name:JSR dspan
-        JSR name8
+ld_name:JSR name8
         LDA fsel
         JSR entptr
         LDA ftype
@@ -4693,14 +4712,71 @@ ld_name:JSR dspan
         CLC
         RTS
 
-; dfit: C=0 if SPAN fits into the SRAM slots of drives ftype..3 ((4 - ftype) * 192K)
-dfit:   LDA #4
+; dprep: room for the image of drive ftype (SPAN bytes): everything it overwrites is ejected,
+; first the old image of the drive itself. SRAM port at the start of the image. tmp is kept
+dprep:  JSR dclr
+        JSR dspan
+        JSR isbig
+        BCC @n
+        LDA cart_sh             ; over the cartridge and the tape
+        BEQ @t
+        LDA #0
+        STA cart_sh
+        LDA #1
+        STA dirty
+@t:     JSR teject
+        LDA #$20
+        STA DRV+13
+        BNE @s
+@n:     LDA ftype               ; slot of the drive
+        ASL A
+        ASL A
+        ASL A
+        ASL A
+        TAX
+        LDA #0
+        STA DRV+13,X
+        LDA ftype
+        ASL A
+        ADC ftype
+        ADC #$30
+@s:     LDX #0
+        LDY #0
+        JMP setsa
+
+; isbig: C=1 if SPAN is more than the 4 slots (768K, only in D1)
+isbig:  LDA #0
+        CMP SPAN
+        LDA #0
+        SBC SPAN+1
+        LDA #$0C
+        SBC SPAN+2
+        LDA #0                  ; C = 0: SPAN > $0C0000
+        ROL A
+        EOR #1
+        LSR A
+        RTS
+
+; ejbig: the cartridge or the tape comes in: eject a D1 image that lies there. tmp is kept
+ejbig:  LDA DRV+13
+        BEQ @x
+        LDA #0
+        STA DRV
+        STA DRV+12
+        STA DRV+13
+@x:     RTS
+
+; dfit: C=0 if SPAN fits: 2 MB in D1, else the SRAM slots of drives ftype..3 ((4 - ftype) * 192K)
+dfit:   LDA #$20
+        LDX ftype
+        BEQ @l
+        LDA #4
         SEC
         SBC ftype
         STA lfx
         ASL A
         ADC lfx                 ; limit in 64K units
-        CMP SPAN+2
+@l:     CMP SPAN+2
         BEQ @eq
         BCS @ok
 @no:    SEC
@@ -4758,7 +4834,10 @@ dspan:  LDX ftype               ; drive sound: head of this drive on track 0
         ORA t32+1
         ORA t32
         BNE @c
-@d:     LDA ftype
+@d:     CPY #5                  ; more than 768K: all 4 slots
+        BCC @m
+        LDY #4
+@m:     LDA ftype
         STA lfx
         ASL A
         ASL A
@@ -4767,6 +4846,8 @@ dspan:  LDX ftype               ; drive sound: head of this drive on track 0
         TAX
         TYA
         STA DRV+12,X
+        LDA #0                  ; not loaded until the copy is complete
+        STA DRV,X
 @e:     DEY
         BEQ @x
         INC lfx
@@ -4806,14 +4887,7 @@ loadxex:CLC                     ; image = 16 + 384 + size, slots ftype..3
         LDX #<m_load
         LDY #>m_load
         JSR prints
-        JSR dclr
-        LDA ftype               ; SRAM slot
-        ASL A
-        ADC ftype
-        ADC #$30
-        LDX #0
-        LDY #0
-        JSR setsa
+        JSR dprep
         LDX #0                  ; ATR header
 @h:     LDA atrhdr,X
         JSR srw
@@ -4914,6 +4988,7 @@ loadcas:JSR sopen
         LDX #<m_load
         LDY #>m_load
         JSR prints
+        JSR ejbig
         LDA #CASBASE
         LDX #0
         LDY #0
@@ -5508,6 +5583,7 @@ loadcart:
         LDX #<m_load
         LDY #>m_load
         JSR prints
+        JSR ejbig
         LDA #$20
         LDX #0
         LDY #0

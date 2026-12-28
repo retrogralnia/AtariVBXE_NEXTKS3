@@ -50,7 +50,7 @@ Funkcje procesora ARM MiSTera przejmuje drugi procesor 6502 (OSD).
 - AltirraOS (XL/XE i 400/800) i Altirra BASIC są wbudowane, więc do startu nie trzeba żadnych plików ROM.
   Inne systemy (OS XL/XE 16 KB, OS 400/800 10 KB) i BASIC (8 KB) można wczytać z karty SD.
 - Ustawienia zapisywane na karcie w `SD:/ATARI/SETUP.CFG`.
-- Stacje D1–D4: obraz ATR ładowany do SRAM (192 KB na stację; większy obraz zajmuje sloty kolejnych stacji, które są wtedy wysuwane: do 768 KB w D1), emulacja SIO (odczyt, zapis, status, PERCOM, format).
+- Stacje D1–D4: obraz ATR ładowany do SRAM (192 KB na stację; większy obraz zajmuje sloty kolejnych stacji, które są wtedy wysuwane; D1 przyjmuje obraz do 2 MB, a powyżej 768 KB wysuwany jest też kartridż i kaseta), emulacja SIO (odczyt, zapis, status, PERCOM, format).
 - Pliki XEX: wirtualna dyskietka z loaderem w sektorach rozruchowych (w D1 od razu zimny start bez BASIC-a).
 - Kasety CAS (standard 600 baud / FSK): odtwarzane przez `tape_handler`, silnik sterowany przez Atari,
   prędkość 1x/2x/4x, dźwięk taśmy w głośniku.
@@ -181,6 +181,7 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
 - `python tools/osd/test_a8_sd2.py`: przełączanie SD CARD 1/2, osobne katalogi każdej karty, `SETUP.CFG`
   na karcie 1, brak karty 1 lub 2, karta wracająca do stanu idle (ponowna inicjalizacja).
 - `python tools/osd/test_a8_big.py`: duże obrazy (XEX 730 KB, ATR 360 KB) w kilku slotach, wysuwanie stacji.
+- `python tools/osd/test_a8_huge.py`: obrazy od 768 KB do 2 MB w D1: zawartość, sektory na granicach, zapis, PERCOM, wysuwanie kartridża, kasety i stacji.
 - `python tools/osd/test_a8_dir.py`: zapamiętywane katalogi list i ich zapis w `SETUP.CFG`.
 - `python tools/osd/test_a8_pad.py`: START pada, tryby PAD MODE, `PADMODE` w `SETUP.CFG`, pozycja
   VIDEO OUT (bit 4 CFG2, `VIDEO=VGA/RGB`).
