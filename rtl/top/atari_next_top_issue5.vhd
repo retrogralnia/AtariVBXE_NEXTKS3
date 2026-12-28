@@ -183,7 +183,8 @@ architecture rtl of atari_next_top_issue5 is
   signal joy_l, joy_r : t_joy;                        -- as connected
   signal ext_l, ext_r : std_logic_vector(3 downto 0); -- 0 A, 1 C, 2 START, 3 pad
   signal player1, player2 : t_player;                 -- as the Atari sees them
-  signal fire2, fire3 : std_logic_vector(1 downto 0); -- bit 0 = port 1
+  signal seen9     : std_logic_vector(1 downto 0) := "00"; -- pin 9 button of a plain joystick used, bit 0 = left
+  signal pot_lines : std_logic_vector(3 downto 0);    -- POT3..POT0, '1' = high
   signal pad_start : std_logic;
   signal ps2_nav   : std_logic_vector(15 downto 0);
 
@@ -318,12 +319,25 @@ begin
       ext_r_o  => ext_r
     );
 
-  player1 <= map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5)) when joy_swap = '0' else
-             map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5));
-  player2 <= map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5)) when joy_swap = '0' else
-             map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5));
-  fire2     <= player2.fire2 & player1.fire2;
-  fire3     <= player2.fire3 & player1.fire3;
+  player1 <= map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5), seen9(0)) when joy_swap = '0' else
+             map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5), seen9(1));
+  player2 <= map_pad(joy_r, ext_r, cfg2(3 downto 2), cfg2(5), seen9(1)) when joy_swap = '0' else
+             map_pad(joy_l, ext_l, cfg2(3 downto 2), cfg2(5), seen9(0));
+  pot_lines <= joy2b_lines(player1, player2, osd_on);
+
+  -- A plain joystick does not tell that it has a second button until the button is pressed.
+  process (clk_sys)
+  begin
+    if rising_edge(clk_sys) then
+      if rst_sys = '1' or atari_rst = '1' then
+        seen9 <= "00";
+      else
+        seen9(0) <= seen9(0) or (ext_l(1) and not ext_l(3));
+        seen9(1) <= seen9(1) or (ext_r(1) and not ext_r(3));
+      end if;
+    end if;
+  end process;
+
   pad_start <= ext_l(2) or ext_r(2);
 
   ---------------------------------------------------------------------------------------------
@@ -417,8 +431,7 @@ begin
       zx_keys_i    => zx_keys,
       joy1_i       => player1.joy,
       joy2_i       => player2.joy,
-      fire2_i      => fire2,
-      fire3_i      => fire3,
+      pot_lines_i  => pot_lines,
       ps2_clk_i    => ps2_clk_io,
       ps2_dat_i    => ps2_data_io,
       ps2_nav_o    => ps2_nav,

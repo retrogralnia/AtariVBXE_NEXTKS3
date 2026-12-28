@@ -1307,28 +1307,29 @@ end generate;
 			pot_counter_next <= std_logic_vector(unsigned(pot_counter_reg) + 1);
 
 			if (pot_reset_reg = '0') then
-				if (pot_in(0) = '0') then -- pot now high, latch
+				-- NEXT: the first count is always latched, a line that is already high reads 1 (not the old value)
+				if (pot_in(0) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot0_next <= pot_counter_reg;
 				end if;
-				if (pot_in(1) = '0') then -- pot now high, latch
+				if (pot_in(1) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot1_next <= pot_counter_reg;
 				end if;				
-				if (pot_in(2) = '0') then -- pot now high, latch
+				if (pot_in(2) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot2_next <= pot_counter_reg;
 				end if;
-				if (pot_in(3) = '0') then -- pot now high, latch
+				if (pot_in(3) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot3_next <= pot_counter_reg;
 				end if;
-				if (pot_in(4) = '0') then -- pot now high, latch
+				if (pot_in(4) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot4_next <= pot_counter_reg;
 				end if;
-				if (pot_in(5) = '0') then -- pot now high, latch
+				if (pot_in(5) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot5_next <= pot_counter_reg;
 				end if;
-				if (pot_in(6) = '0') then -- pot now high, latch
+				if (pot_in(6) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot6_next <= pot_counter_reg;
 				end if;
-				if (pot_in(7) = '0') then -- pot now high, latch
+				if (pot_in(7) = '0' or pot_counter_reg = X"01") then -- pot now high, latch
 					pot7_next <= pot_counter_reg;
 				end if;
 

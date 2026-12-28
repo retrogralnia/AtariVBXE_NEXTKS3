@@ -58,8 +58,9 @@ Funkcje procesora ARM MiSTera przejmuje drugi procesor 6502 (OSD).
 - Wyjście HDMI 720×576p50 z dźwiękiem oraz VGA (31 kHz albo telewizyjne RGB 15 kHz z synchronizacją
   kompozytową, np. do SCART), opcjonalne scanlines.
 - Klawiatura membranowa Nexta, klawiatura PS/2, dwa joysticki lub pady Sega Mega Drive (3/6 przycisków):
-  Fire 2/3 jak w adapterze Joy2B+ (przez linie paddli: `PADDLE(0)`/`PADDLE(1)` dla portu 1,
-  `PADDLE(2)`/`PADDLE(3)` dla portu 2; wciśnięty = 1, puszczony = 228), START pada otwiera menu.
+  Fire 2/3 jak w standardzie Joy2B+ (przez linie paddli: `PADDLE(0)`/`PADDLE(1)` dla portu 1,
+  `PADDLE(2)`/`PADDLE(3)` dla portu 2; puszczony = 1, wciśnięty = 228,
+  brak przycisku = 228), więc gry same wykrywają przyciski; START pada otwiera menu.
 
 ## Instalacja
 
@@ -117,7 +118,8 @@ Menu OSD:
 - PAD MODE (pady Mega Drive, B = Fire 1 zawsze): STANDARD (A i C nieużywane),
   A=UP C=F2 (A = kierunek w górę, C = Fire 2), A=F3 C=F2 (A = Fire 3, C = Fire 2),
   C=UP A=F2 (C = kierunek w górę, A = Fire 2); zapis `PADMODE=STD/UP/FIRE3/CUP`;
-  joystick z drugim przyciskiem na pinie 9 daje Fire 2 w trybach A=UP i A=F3, a w trybie C=UP – kierunek w górę;
+  joystick z drugim przyciskiem na pinie 9 daje Fire 2 w trybach A=UP i A=F3 (gry widzą go po pierwszym wciśnięciu),
+  a w trybie C=UP – kierunek w górę;
 - DISABLE UP: ON = w trybach A=UP i C=UP krzyżak pada nie daje kierunku w górę, tylko przycisk (domyślnie OFF;
   zapis `DISABLEUP=ON/OFF`, bit 5 CFG2);
 - SD CARD: 1 / 2 – karta, z której czytane są wszystkie listy plików (dyskietki/XEX, kartridże,
@@ -195,6 +197,7 @@ vivado -mode batch -source scripts/build.tcl [-tclargs NAZWA=wartość ...]   (g
     z pinów według HDMI 1.3a, pasmo i tłumienie resamplera 48 kHz (kilka minut);
   - `tb_sram_tdm_stress`, `tb_sd_card`, `tb_unisim_stub`: kontroler SRAM pod obciążeniem i modele do symulacji;
   - `tb_padmode`: przyciski pada we wszystkich trybach PAD MODE i DISABLE UP;
+  - `tb_joy2b`: Fire 2/3 widziane przez POKEY (wartości POT, ALLPOT, zwykły i szybki pomiar, wykrywanie Joy2B+);
   - `tb_drive_sound`: dźwięk stacji dysków (kroki, ścieżka 0, poziomy; zapisuje próbki do odsłuchu);
   - `tb_audio_mute`: wyciszanie dźwięku na czas otwartego menu;
   - `tb_osd_boot`: procesor OSD z prawdziwym firmware, SRAM i kartą SD, bez Atari i obrazu: start, menu, lista plików,

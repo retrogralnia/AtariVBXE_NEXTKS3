@@ -84,10 +84,7 @@ ENTITY atari800core_simple_sdram is
 		JOY2_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
 		JOY3_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
 		JOY4_n : IN std_logic_vector(4 downto 0); -- FRLDU, 0=pressed
-		PADDLE0 : IN signed(7 downto 0) := to_signed(-128,8);
-		PADDLE1 : IN signed(7 downto 0) := to_signed(-128,8);
-		PADDLE2 : IN signed(7 downto 0) := to_signed(-128,8);
-		PADDLE3 : IN signed(7 downto 0) := to_signed(-128,8);
+		POT_LINES : IN std_logic_vector(3 downto 0) := "0000"; -- NEXT: POT3..POT0, '1' = high (replaces PADDLE0-3)
 		PADDLE4 : IN signed(7 downto 0) := to_signed(-128,8);
 		PADDLE5 : IN signed(7 downto 0) := to_signed(-128,8);
 		PADDLE6 : IN signed(7 downto 0) := to_signed(-128,8);
@@ -266,69 +263,8 @@ GTIA_TRIG <= "11"&JOY2_n(4)&JOY1_n(4) when atari800mode = '0' else JOY4_n(4)&JOY
 SDRAM_DI <= PBI_WRITE_DATA;
 
 -- Paddles!
-pot0 : entity work.pot_from_signed
-GENERIC MAP
-(
-	cycle_length=>cycle_length,
-	reverse => 1
-)
-PORT MAP
-(
-	CLK => CLK,
-	RESET_N => RESET_N,
-	ENABLED => '1',
-	POT_RESET => POT_RESET,
-	POS => PADDLE0,
-	POT_HIGH => POT_IN(0)
-);
-
-pot1 : entity work.pot_from_signed
-GENERIC MAP
-(
-	cycle_length=>cycle_length,
-	reverse => 1
-)
-PORT MAP
-(
-	CLK => CLK,
-	RESET_N => RESET_N,
-	ENABLED => '1',
-	POT_RESET => POT_RESET,
-	POS => PADDLE1,
-	POT_HIGH => POT_IN(1)
-);
-
-pot2 : entity work.pot_from_signed
-GENERIC MAP
-(
-	cycle_length=>cycle_length,
-	reverse => 1
-)
-PORT MAP
-(
-	CLK => CLK,
-	RESET_N => RESET_N,
-	ENABLED => '1',
-	POT_RESET => POT_RESET,
-	POS => PADDLE2,
-	POT_HIGH => POT_IN(2)
-);
-
-pot3 : entity work.pot_from_signed
-GENERIC MAP
-(
-	cycle_length=>cycle_length,
-	reverse => 1
-)
-PORT MAP
-(
-	CLK => CLK,
-	RESET_N => RESET_N,
-	ENABLED => '1',
-	POT_RESET => POT_RESET,
-	POS => PADDLE3,
-	POT_HIGH => POT_IN(3)
-);
+-- NEXT: ports 1 and 2 have digital paddle lines, so both scan speeds of POKEY see a change at once
+POT_IN(3 downto 0) <= POT_LINES;
 
 pot4 : entity work.pot_from_signed
 GENERIC MAP

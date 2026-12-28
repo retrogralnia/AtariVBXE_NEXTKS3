@@ -160,6 +160,22 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
     Po włączeniu (ON) działa tylko na przycisku, więc nie skoczysz przypadkiem krzyżakiem. W menu krzyżak działa zawsze.
     Nie dotyczy zwykłych joysticków ani pozostałych trybów.
 
+**Gry z dwoma i trzema przyciskami (Joy2B+)**
+
+- Fire 2 i Fire 3 działają jak w joysticku Joy2B+, więc gry z obsługą Joy2B+ same je wykrywają.
+  Wybierz tryb inny niż STANDARD. W trybie STANDARD pad jest dla gier zwykłym joystickiem z jednym przyciskiem.
+- Joystick z drugim przyciskiem na pinie 9 działa w trybach A=UP C=F2 i A=F3 C=F2.
+  Po każdym zimnym starcie wciśnij ten przycisk raz, żeby gra go wykryła.
+- Gdy gra na paddle zachowuje się dziwnie, ustaw STANDARD.
+- Dla programistów: port 1 to `PADDLE(0)` (Fire 2) i `PADDLE(1)` (Fire 3), port 2 to `PADDLE(2)` i `PADDLE(3)`.
+  Puszczony przycisk daje 1, wciśnięty 228. Brak przycisku też daje 228, dlatego najpierw sprawdź, czy przycisk istnieje:
+
+```
+10 IF PADDLE(0)<228 THEN JEST=1
+20 IF JEST=1 AND PADDLE(0)=228 THEN ? "FIRE 2"
+30 GOTO 10
+```
+
 ## 8. Dźwięk stacji dysków (DISK SOUND)
 
 - **Krótkie „brzyyy”:** głowica przechodzi na inną ścieżkę. Im dalej, tym dłuższy dźwięk.
@@ -373,6 +389,22 @@ In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or 
   - **DISABLE UP** (default OFF): in the A=UP and C=UP modes, up works on both the direction pad and the button.
     When ON, only the button gives up, so you cannot jump by accident with the direction pad. The menu always uses the
     direction pad normally. Ordinary joysticks and the other modes are not affected.
+
+**Games with two or three buttons (Joy2B+)**
+
+- Fire 2 and Fire 3 work like those of a Joy2B+ joystick, so games that support Joy2B+ detect them by themselves.
+  Choose a mode other than STANDARD. In STANDARD mode games see the pad as an ordinary one-button joystick.
+- A joystick with a second button on pin 9 works in the A=UP C=F2 and A=F3 C=F2 modes.
+  After each cold start press that button once, so that the game can detect it.
+- If a paddle game behaves strangely, choose STANDARD.
+- For programmers: port 1 is `PADDLE(0)` (Fire 2) and `PADDLE(1)` (Fire 3), port 2 is `PADDLE(2)` and `PADDLE(3)`.
+  A released button reads 1, a pressed one 228. A missing button also reads 228, so check first that the button exists:
+
+```
+10 IF PADDLE(0)<228 THEN FOUND=1
+20 IF FOUND=1 AND PADDLE(0)=228 THEN ? "FIRE 2"
+30 GOTO 10
+```
 
 ## 8. Disk drive sound (DISK SOUND)
 

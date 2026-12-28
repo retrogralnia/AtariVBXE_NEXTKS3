@@ -38,8 +38,7 @@ entity atari_next_core is
     zx_keys_i    : in    t_zx_keys;
     joy1_i       : in    t_joy;
     joy2_i       : in    t_joy;
-    fire2_i      : in    std_logic_vector(1 downto 0);   -- bit 0 = port 1
-    fire3_i      : in    std_logic_vector(1 downto 0);
+    pot_lines_i  : in    std_logic_vector(3 downto 0);   -- POT3..POT0, '1' = high
     ps2_clk_i    : in    std_logic;
     ps2_dat_i    : in    std_logic;
     ps2_nav_o    : out   std_logic_vector(15 downto 0);
@@ -110,7 +109,6 @@ architecture rtl of atari_next_core is
 
   -- joysticks as the Atari sees them
   signal joy1_n, joy2_n : std_logic_vector(4 downto 0);
-  signal pot0, pot1, pot2, pot3 : signed(7 downto 0);
 
   signal ram_select   : std_logic_vector(2 downto 0);
   signal vbxe_on      : std_logic;
@@ -130,14 +128,6 @@ architecture rtl of atari_next_core is
   signal v_addr       : std_logic_vector(18 downto 0);
   signal v_wdata, v_rdata : std_logic_vector(7 downto 0);
   signal v_we, v_req, v_ready : std_logic;
-
-  function pot_level(pressed : std_logic) return signed is
-  begin
-    if pressed = '1' then
-      return to_signed(127, 8);
-    end if;
-    return to_signed(-128, 8);
-  end function;
 
 begin
 
@@ -265,14 +255,10 @@ begin
     others => '0');
 
   ---------------------------------------------------------------------------------------------
-  -- Joysticks; second and third fire buttons drive the paddle inputs (Joy2B+)
+  -- Joysticks; second and third fire buttons use the paddle lines (joy2b_lines in atari_next_pkg)
   ---------------------------------------------------------------------------------------------
   joy1_n <= not joy1_i when osd_on_i = '0' else (others => '1');
   joy2_n <= not joy2_i when osd_on_i = '0' else (others => '1');
-  pot0   <= pot_level(fire2_i(0) and not osd_on_i);
-  pot1   <= pot_level(fire3_i(0) and not osd_on_i);
-  pot2   <= pot_level(fire2_i(1) and not osd_on_i);
-  pot3   <= pot_level(fire3_i(1) and not osd_on_i);
 
   ---------------------------------------------------------------------------------------------
   -- Configuration
@@ -336,10 +322,7 @@ begin
       JOY2_n                      => joy2_n,
       JOY3_n                      => "11111",
       JOY4_n                      => "11111",
-      PADDLE0                     => pot0,
-      PADDLE1                     => pot1,
-      PADDLE2                     => pot2,
-      PADDLE3                     => pot3,
+      POT_LINES                   => pot_lines_i,
       KEYBOARD_RESPONSE           => kb_resp,
       KEYBOARD_SCAN               => kb_scan,
       SIO_COMMAND                 => sio_cmd,
