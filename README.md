@@ -1,4 +1,4 @@
-# Atari XL/XE + VBXE for the ZX Spectrum Next (Issue 5, 4 MB)
+# Atari XL/XE + VBXE for the ZX Spectrum Next (Issue 5, 4 MB), v0.3
 
 FPGA core of an Atari 800XL/130XE with the VBXE graphics card for the ZX Spectrum Next KS3
 (Issue 5 board). Ready to use: copy `release/machines/AtariXE_VBXE2/` to
@@ -32,7 +32,7 @@ User manual (English/Polish) with all keyboard shortcuts: [`MANUAL.md`](MANUAL.m
 
 ---
 
-# Atari XL/XE + VBXE dla ZX Spectrum Next (Issue 5, 4 MB) - opis po polsku
+# Atari XL/XE + VBXE dla ZX Spectrum Next (Issue 5, 4 MB), v0.3 - opis po polsku
 
 Rdzeń FPGA komputera Atari 800XL/130XE z kartą graficzną VBXE dla ZX Spectrum Next KS3
 (płyta Issue 5: Artix-7 XC7A35T, SRAM 2M×16 = 4 MB).

@@ -7501,7 +7501,7 @@ s_sure: .scr "ENTER AGAIN"
         .byte $FF
 
 m_title:.byte 0,1
-        .scr "ATARI XE VBXE   ZX NEXT  V0.2"
+        .scr "ATARI XE VBXE   ZX NEXT  V0.3"
         .byte $FF, $FF
 m_ltitle:.byte 0,6
         .scr "SELECT FILE"
