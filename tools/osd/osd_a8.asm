@@ -85,6 +85,7 @@ cfgfix  = $0BE4         ; 1: SETUP.CFG shorter than 512 bytes, the directory siz
 TRK     = $0BE5         ; 4 bytes track of the head per drive (drive sound)
 sptrk   = $0BE9         ; sectors per track
 dspd    = $0BEA         ; menu DISK SPEED: 0 = 1X, 1 = 2X, 2 = 3X
+sdiv    = $0BEB         ; divisor in SIODIV
 CATPATH = $0C00         ; 4 x 64 bytes path of the list directory ("/ATARI/GAMES", "" = default)
                         ; list key catk: 0 disks, 1 cartridges, 2 cassettes, 3 ROMs (card 1),
                         ; 4..7 the same on card 2
@@ -235,6 +236,7 @@ reset:  SEI
         JSR wrcfg
         LDA #93                 ; SIO 19200 baud (POKEY divisor 40: 2 * (40 + 7) - 1)
         STA SIODIV
+        STA sdiv
         JSR sio_flush
         LDA #0                  ; tape FIFO out of reset
         STA TAPEC
@@ -456,7 +458,7 @@ cnt     = $EC           ; small loop counter
 hx      = $ED           ; hexbyte, LFN: saved byte
 sx      = $EE           ; saved X
 rept    = $EF           ; getinp: frames to the next repeat, 0 = no repeat
-mtop    = $F0           ; menu: first visible item
+mtop    = $F0           ; menu: first visible line (index into mlines)
 mrow    = $F1           ; menu, list: row being drawn
 prp     = $F2           ; 2 bytes prints: list pointer
 cpp     = $F4           ; 2 bytes SETUP.CFG: read position
@@ -661,8 +663,13 @@ siospd: LDX #93
         CMP #37
         BCS @s
         LDX #29
-@s:     STX SIODIV
-        RTS
+@s:     CPX sdiv
+        BEQ @x
+        STX sdiv
+        STX SIODIV              ; taken over after an idle bit time (up to 52 us): only then the
+        LDX #1                  ; first byte of the answer already has the new speed
+        JMP dly
+@x:     RTS
 
 ; ---- ?: high speed divisor (US Doubler); a drive at 1X does not know the command ----------
 c_speed:LDA dspd
@@ -1398,14 +1405,28 @@ osslot: LDA cfg0_sh
         LSR A
         RTS
 
-; drawmenu: title and 15 items, scrolled so that sel is visible. Every line is built at its
+; drawmenu: title and 15 lines of mlines (items and section headings), scrolled so that sel is
+; visible, with its heading if it is the first item of a section. Every line is built at its
 ; place, the screen is not cleared as a whole (no flicker).
 drawmenu:
-        LDA sel                 ; mtop <= sel <= mtop + 14
+        LDX #0                  ; X = line of sel
+@f:     INX
+        LDA mlines,X
+        CMP sel
+        BNE @f
+        LDA mlines-1,X          ; mtop <= line of sel, or of the heading above it
+        BMI @h
+        STX tmp
+        BPL @c
+@h:     DEX
+        STX tmp
+        INX
+@c:     LDA tmp
         CMP mtop
         BCS @t1
         STA mtop
-@t1:    SEC
+@t1:    TXA                     ; line of sel <= mtop + 14
+        SEC
         SBC #14
         BCC @t2
         CMP mtop
@@ -1421,7 +1442,10 @@ drawmenu:
         STA mrow
 @row:   JSR clrline
         JSR @item
-        ASL A
+        BPL @it
+        JSR heading
+        JMP @nx
+@it:    ASL A
         TAX
         LDA labels,X
         STA ptr
@@ -1446,12 +1470,39 @@ drawmenu:
         CMP #16
         BNE @row
         RTS
-@item:  LDA mrow                ; item shown in row mrow
+@item:  LDA mrow                ; entry of mlines shown in row mrow
         CLC
         ADC mtop
-        SEC
-        SBC #1
+        TAX
+        LDA mlines-1,X
         RTS
+
+; heading: section name of entry A ($80 + n) in the middle of a dashed line in the row (ptr2)
+heading:AND #$7F
+        ASL A
+        TAX
+        LDA heads,X
+        STA ptr
+        LDA heads+1,X
+        STA ptr+1
+        LDY #30
+        LDA #'-'
+@d:     STA (ptr2),Y
+        DEY
+        BNE @d
+        LDA (ptr),Y             ; first byte: column
+        CLC
+        ADC ptr2
+        STA ptr2
+        BCC @n
+        INC ptr2+1
+@n:     INY
+        LDA (ptr),Y
+        CMP #$FF
+        BEQ @x
+        STA (ptr2),Y
+        BNE @n
+@x:     RTS
 
 ; clrline: spaces into row mrow, ptr2 = the row
 clrline:LDA mrow
@@ -7261,6 +7312,32 @@ ent_bi: .asc "<BUILT-I"
         .byte $FF
         .fill 20,0
 
+; lines of the menu: item numbers, $80 + n = heading n
+mlines: .byte $80, 0, 1, 2, 3, 4, 5, 6, 7
+        .byte $81, 8, 9
+        .byte $82, 10, 11, 12
+        .byte $83, 13, 14, 15, 16, 17, 18, 19
+        .byte $84, 20, 21
+        .byte $85, 22
+heads:  .word h_0, h_1, h_2, h_3, h_4, h_5
+h_0:    .byte 11
+        .scr " START "
+        .byte $FF
+h_1:    .byte 9
+        .scr " DISK DRIVE "
+        .byte $FF
+h_2:    .byte 10
+        .scr " GAMEPADS "
+        .byte $FF
+h_3:    .byte 10
+        .scr " COMPUTER "
+        .byte $FF
+h_4:    .byte 10
+        .scr " PICTURE "
+        .byte $FF
+h_5:    .byte 12
+        .scr " EXIT "
+        .byte $FF
 labels: .word l_cold, l_d1, l_d2, l_d3, l_d4, l_cart, l_cas
         .word l_sd, l_dspd, l_dsnd, l_pad, l_noup, l_swap, l_mach, l_os
         .word l_basic, l_ram, l_speed, l_vbxe, l_stereo, l_scan, l_vout, l_next

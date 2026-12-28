@@ -47,7 +47,8 @@ def goto(m, item):
 
 def item(m, n):
     """text of menu item n, which must be on the screen"""
-    r = n + 1 - m.ram[m.symbol('mtop')]
+    lines = m.symbol('mlines')
+    r = next(i for i in range(40) if m.ram[lines + i] == n) + 1 - m.ram[m.symbol('mtop')]
     return m.text().upper().split('\n')[r] if 1 <= r <= 15 else 'NOT VISIBLE'
 
 def _cur_list_row(m):
@@ -163,8 +164,8 @@ check('EXIT TO NEXT' in t and 'VIDEO OUT' in t and 'D1:' not in t, 'menu scrolls
 check('EXIT' in t.split('\n')[cur_row(m)] if cur_row(m) > 0 else False, 'last item selected')
 m.press('down', 1, 3)
 m.frames(5)
-check('COLD START' in row(m, 1) and 'FDD START' in row(m, 1) and cur_row(m) == 1, 'down from the last item: back to COLD START at the top')
-check('D1:' in row(m, 2), 'D1 below COLD START')
+check('- START -' in row(m, 1) and 'COLD START' in row(m, 2) and 'FDD START' in row(m, 2) and cur_row(m) == 2, 'down from the last item: back to COLD START at the top')
+check('D1:' in row(m, 3), 'D1 below COLD START')
 
 # ---- close: cold start, SETUP.CFG written ---------------------------------------------------
 n0 = len(m.ctrl_log)

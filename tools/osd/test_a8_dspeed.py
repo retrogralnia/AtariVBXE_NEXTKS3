@@ -32,18 +32,22 @@ def row(name):
     return ''
 def access(cmd, sec, n, data=None, dev=0x31):
     m.sio.got = []
+    m.sio.tx_divs = []
     m.sio.command(dev, cmd, sec & 255, sec >> 8)
     if data is not None:
         m.run_until(lambda: len(m.sio.got) >= 1, limit_frames=50, step=50)
         m.sio.data(data)
     m.run_until(lambda: len(m.sio.got) >= n, limit_frames=100, step=100)
     m.run(6000)
+    global one_speed
+    if len(set(m.sio.tx_divs)) > 1 or (m.sio.tx_divs and m.sio.tx_divs[0] != m.sio.div): one_speed = False
     return m.sio.got
 
 m = boot()
 m.ram[0x400:0x404] = bytes([1, 0, 720 & 255, 720 >> 8])
 check(m.sio_fast == 0 and b'DISKSPEED=1X\r\n' in cfgtext(), 'default: 1X, POKEY divisor unchanged')
 
+one_speed = True
 def speeds(want, index, name):
     """want: measured bit time -> divisor of the answer"""
     for measured, div in want.items():
@@ -94,5 +98,6 @@ m.press('start', 3, 10); m.frames(20)
 t = cfgtext()
 check(len(t) == 512 and b'DISKSOUND=OFF\r\nDISKSPEED=3X\r\n' in t and t.endswith(b'\r\n'), 'long paths: all settings fit into 512 bytes')
 
+check(one_speed, 'every answer has the right speed from its first byte')
 print('TEST_A8_DSPEED:', 'PASS' if not fails else f'{fails} FAILED')
 sys.exit(1 if fails else 0)

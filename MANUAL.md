@@ -119,6 +119,9 @@ Na liście plików: ENTER na katalogu wchodzi do niego, a `<EJECT>` wysuwa dyski
 
 ## 6. Pozycje menu
 
+Menu jest podzielone na sekcje: START, DISK DRIVE (stacja dysków), GAMEPADS (pady), COMPUTER (komputer),
+PICTURE (obraz) i EXIT (wyjście). Kursor pomija nagłówki sekcji.
+
 | Pozycja | Opis |
 |---------|------|
 | COLD START – FDD START | Zimny start Atari: uruchamia dyskietkę z D1 |
@@ -358,6 +361,9 @@ A PS/2 keyboard (if connected) works like a normal Atari keyboard.
 In the file list, ENTER on a folder opens it, and `<EJECT>` removes the disk or cartridge.
 
 ## 6. Menu items
+
+The menu has the sections START, DISK DRIVE, GAMEPADS, COMPUTER, PICTURE and EXIT. The cursor skips the
+section headings.
 
 | Item | Description |
 |------|-------------|

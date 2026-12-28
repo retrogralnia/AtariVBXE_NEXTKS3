@@ -97,7 +97,7 @@ Prosta instrukcja obsługi (PL/EN) ze wszystkimi skrótami klawiszowymi: [`MANUA
 | CAPS+5/6/7/8 | Kursory (CTRL + - = + *) |
 | EXTEND | CTRL |
 
-Menu OSD:
+Menu OSD (sekcje START, DISK DRIVE, GAMEPADS, COMPUTER, PICTURE, EXIT; kursor pomija nagłówki):
 - COLD START – FDD START (pierwsza pozycja): zimny start Atari; po włożeniu nowej dyskietki do D1
   trzeba go użyć, żeby Atari się z niej uruchomiło;
 - D1–D4: wybór obrazu ATR lub programu XEX (`<eject>` wysuwa dyskietkę); XEX w D1 uruchamia się od razu;

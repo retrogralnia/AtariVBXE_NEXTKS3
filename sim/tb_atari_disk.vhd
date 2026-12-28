@@ -98,6 +98,8 @@ begin
     variable r : std_logic_vector(15 downto 0);
     variable n, sum, m, d, sec, want, bad, reads, b : natural := 0;
     variable t0 : time := 0 ns;
+    variable dq : natural := 93;
+    variable stats : natural := 0;
 
     procedure put(a, v : natural) is
     begin
@@ -153,7 +155,10 @@ begin
           if n = 5 and b = 5 then n := 6;              -- end of the command
           elsif b = n + 1 and n < 5 then c(n) := to_integer(unsigned(r(7 downto 0))); n := b;
             speed <= "000001";               -- the OS has started: real CPU speed from here
-          else n := 0; report "stray entry " & integer'image(b); end if;
+          else n := 0; 
+            if b > 0 then bad := bad + 1; end if;
+            report "stray entry " & integer'image(b);
+          end if;
         end if;
       end loop;
       get(4); m := to_integer(unsigned(r));
@@ -167,11 +172,13 @@ begin
       report "command " & integer'image(c(0)) & " " & integer'image(c(1)) & " sector " & integer'image(c(2)) &
              ", bit time " & integer'image(m) & ", lit pixels " & integer'image(lit);
       if c(0) = 16#31# then
-        put(4, d);
+        if d /= dq then put(4, d); wait for 100 us; dq := d; end if;   -- as siospd of the firmware
         put(0, 16#41#); drain(1600 us);
         put(0, 16#43#); drain(1000 us);
         sum := 0;
         if c(1) = 16#53# then
+          stats := stats + 1;
+          if stats > 1 then bad := bad + 1; report "status repeated" severity warning; end if;
           tx(0); tx(255); tx(224); tx(0);
         else
           sec := c(2);

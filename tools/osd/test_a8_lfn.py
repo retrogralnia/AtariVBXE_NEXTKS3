@@ -56,7 +56,7 @@ m.press('enter', 2, 2)
 m.run_until(lambda: 'PAD MODE' in m.text().upper(), limit_frames=3000)
 m.frames(5)
 check(m.sram[0x300000:0x300000 + 16 + 4 * 128] == atr(4), 'long-named ATR loaded into D1')
-check('LONG NAM' in m.text().split('\n')[2].upper(), 'menu D1: start of the long name')
+check('LONG NAM' in m.text().split('\n')[3].upper(), 'menu D1: start of the long name')
 
 # sub directory: '..' back
 m.press('enter', 2, 3)

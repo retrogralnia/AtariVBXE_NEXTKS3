@@ -60,6 +60,8 @@ class SioHandler:
         self.got = []
         self.lost = []
         self.div = self._new_div = 0
+        self._div_at = 0                    # a new divisor needs an idle bit time (376 cycles) before the next byte
+        self.tx_divs = []                   # divisor every answer byte was sent with
         self.receive_div = 0                # measured bit time of the Atari
         self.atari_div = 93                 # bit time the Atari sends with
         self.command_error = False          # command without exactly five bytes
@@ -117,7 +119,7 @@ class SioHandler:
                 self.rx.append((count, b))
                 if end and count != 5:
                     self.command_error = True
-        if not self.tx and not self._sending:
+        if self.div != self._new_div and not self.tx and not self._sending and now >= self._div_at:
             self.div = self._new_div
 
     # ---- OSD side ----
@@ -153,13 +155,16 @@ class SioHandler:
         register &= 15
         if register == 0:
             assert len(self.tx) < self.DEPTH, 'SIO: write to a full transmit FIFO'
+            if self.div != self._new_div and not self._sending and self._now() >= self._div_at:
+                self.div = self._new_div
+            self.tx_divs.append(self.div)
             if self._sending:
                 self.tx.append(value)
             else:
                 self._sending = (self._now() + self.BYTE_CYC, value)
         elif register == 4:
             self._new_div = value
-            self.sync()
+            self._div_at = self._now() + 376
 
 
 class Tape:

@@ -90,7 +90,7 @@ m.press('enter', 2, 3)                    # D1 -> file list
 m.frames(30)
 check('GAME.ATR' in m.text() and 'DD.ATR' in m.text() and 'TEST.CAR' not in m.text(), 'file list D1 (ATR only)')
 pick('GAME.ATR')
-m.run_until(lambda: 'GAME' in m.text().split('\n')[2].upper() and 'PAD MODE' in m.text().upper(), limit_frames=3000)
+m.run_until(lambda: 'GAME' in m.text().split('\n')[3].upper() and 'PAD MODE' in m.text().upper(), limit_frames=3000)
 m.frames(5)
 check(m.sram[0x300000:0x300000 + len(A1)] == A1, 'GAME.ATR in SRAM $300000')
 check(m.ram[0x400] & 1 == 1 and m.ram[0x401] == 0 and m.ram[0x402] | (m.ram[0x403] << 8) == 40,
@@ -100,7 +100,7 @@ m.press('down', 1, 1)                     # D2: DD.ATR
 m.press('enter', 2, 3)
 m.frames(30)
 pick('DD.ATR')
-m.run_until(lambda: 'DD' in m.text().split('\n')[3].upper() and 'PAD MODE' in m.text().upper(), limit_frames=3000)
+m.run_until(lambda: 'DD' in m.text().split('\n')[4].upper() and 'PAD MODE' in m.text().upper(), limit_frames=3000)
 m.frames(5)
 check(m.sram[0x330000:0x330000 + len(A2)] == A2, 'DD.ATR in SRAM $330000')
 check(m.ram[0x411] == 1 and m.ram[0x412] | (m.ram[0x413] << 8) == 12, 'drive table D2: 12 sectors of 256')
@@ -163,7 +163,7 @@ def cur_row():
     for r, line in enumerate(m.text().split('\n')):
         if r >= 1 and any(c.islower() for c in line): return r
     return -1
-while cur_row() != 6: m.press('down', 1, 1)
+while cur_row() != 7: m.press('down', 1, 1)
 m.press('enter', 2, 3)
 m.frames(30)
 check('TEST.CAR' in m.text() and 'GAME.ATR' not in m.text(), 'file list cartridge')
@@ -187,7 +187,7 @@ check(m.sram[0x114000:0x118000] == m.boot[0:0x4000], 'OS ROM kept')
 
 # ---- XEX in D1: virtual boot disk, cold start without BASIC -------------------------------
 check(open_menu(), 'menu for XEX')
-while cur_row() != 2: m.press('up', 1, 1)
+while cur_row() != 3: m.press('up', 1, 1)
 m.press('enter', 2, 3)
 m.frames(30)
 check('PROG.XEX' in m.text() and 'GAME.ATR' in m.text(), 'file list D1 (ATR and XEX)')
@@ -257,7 +257,7 @@ def bytes_8n1(words, bit):
     return res, i
 
 check(open_menu(), 'menu for the cassette')
-while cur_row() != 7: m.press('down', 1, 1)
+while cur_row() != 8: m.press('down', 1, 1)
 m.press('enter', 2, 3)
 m.frames(30)
 check('TEST.CAS' in m.text() and 'GAME.ATR' not in m.text(), 'file list cassette (CAS only)')
@@ -267,7 +267,7 @@ check(bytes(m.sram[0x3C0000:0x3C0000 + len(CAS)]) == CAS, 'CAS in SRAM $3C0000')
 m.press('break', 2, 3)
 m.run_until(lambda: 'PAD MODE' in m.text().upper(), limit_frames=100)
 m.frames(3)
-row6 = m.text().split('\n')[7].upper()
+row6 = m.text().split('\n')[8].upper()
 check('TEST' in row6 and '1X' in row6, 'menu shows the cassette and 1X')
 m.press('f12')
 check(m.ctrl & 0x21 == 0, 'menu closed (insert only, no cold start)')
@@ -293,9 +293,9 @@ check(bytes(b2) == b'\x01\x02\x03', 'second data chunk: 1200 baud (baud chunk)')
 
 # 2x: speed on the CASSETTE row, file picked again = rewind
 check(open_menu(), 'menu for 2x')
-while cur_row() != 7: m.press('down', 1, 1)
+while cur_row() != 8: m.press('down', 1, 1)
 m.press('right', 1, 3)
-check('2X' in m.text().split('\n')[7].upper(), 'RIGHT: tape speed 2X')
+check('2X' in m.text().split('\n')[8].upper(), 'RIGHT: tape speed 2X')
 m.press('enter', 2, 3)
 m.frames(30)
 pick('TEST.CAS')
@@ -315,7 +315,7 @@ check(bytes(b) == CREC and sum(d for _, d in w[:gap]) - gap == (30 * 28359) // 2
 
 # boot from tape: cold start with OPTION + START + SPACE
 check(open_menu(), 'menu for the cassette boot')
-while cur_row() != 7: m.press('down', 1, 1)
+while cur_row() != 8: m.press('down', 1, 1)
 m.press('enter', 2, 3)
 m.frames(30)
 n0 = len(m.ctrl_log)
